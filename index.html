@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DONATOP - Sistem D'TOP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink-bg: #fff5f8;
+      --pink-gingham: #ffdbe8;
+      --pink-primary: #d91c7d;
+      --pink-hot: #e62683;
+      --pink-soft: #fcb8e4;
+      --pink-card: #fff0f2;
+      --pink-card-2: #ffeaf5;
+      --text-dark: #3b1c2a;
+      --text-muted: #7a5c6b;
+      --green-bg: #e7f9ef;
+      --green-text: #15803d;
+      --yellow-bg: #fef3c7;
+      --yellow-text: #92400e;
+      --white: #ffffff;
+      --shadow-card: 0 6px 20px rgba(217, 28, 125, 0.08);
+      --shadow-btn: 0 4px 0 rgba(163, 18, 92, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      color: var(--text-dark);
+      min-height: 100vh;
+      background-color: #ffffff;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Gingham Pastel Pattern */
+    .gingham-bg {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(90deg, rgba(255, 198, 220, 0.45) 50%, transparent 50%),
+        linear-gradient(rgba(255, 198, 220, 0.45) 50%, transparent 50%);
+      background-size: 64px 64px;
+    }
+
+    .gingham-sidebar {
+      background-color: #fff6f9;
+      background-image:
+        linear-gradient(90deg, rgba(255, 198, 220, 0.4) 50%, transparent 50%),
+        linear-gradient(rgba(255, 198, 220, 0.4) 50%, transparent 50%);
+      background-size: 48px 48px;
+    }
+
+    /* LOGIN VIEW */
+    #login-view {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .login-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 28px;
+      padding: 40px 36px 44px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.14);
+      text-align: center;
+    }
+
+    .login-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--pink-primary);
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+    }
+
+    .login-donut {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 24px;
+      display: block;
+    }
+
+    .login-group {
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .login-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #2b2b2b;
+      margin-bottom: 8px;
+    }
+
+    .login-group input {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 8px;
+      background: #dcdcdc;
+      padding: 0 14px;
+      font-size: 14px;
+      font-family: 'Poppins', sans-serif;
+      outline: none;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    .login-group input:focus {
+      background: #e9e9e9;
+      box-shadow: 0 0 0 3px rgba(217, 28, 125, 0.25);
+    }
+
+    .btn-login {
+      margin-top: 12px;
+      background: #f5b9b9;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 44px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .btn-login:hover {
+      background: var(--pink-hot);
+      transform: translateY(-1px);
+    }
+
+    .login-hint {
+      margin-top: 14px;
+      font-size: 11px;
+      color: #9b848e;
+    }
+
+    /* APP SHELL */
+    #app-view {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 280px;
+      min-width: 280px;
+      padding: 28px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-right: 1px solid rgba(255, 198, 220, 0.6);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand-logo {
+      margin-bottom: 26px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .brand-wordmark {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .brand-wordmark .pink { color: #e0227e; }
+    .brand-wordmark .yellow-o {
+      display: inline-block;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #f5b651;
+      border: 6px solid #f5b651;
+      box-shadow: inset 0 0 0 5px #ffffff;
+      margin: 0 2px;
+      transform: translateY(2px);
+    }
+    .brand-wordmark .brown-o {
+      display: inline-block;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #6c3b2a;
+      border: 6px solid #6c3b2a;
+      box-shadow: inset 0 0 0 5px #ffffff;
+      margin: 0 2px;
+      transform: translateY(2px);
+    }
+
+    .brand-underline {
+      width: 170px;
+      height: 7px;
+      background: #f8e548;
+      border-radius: 999px;
+      margin: 4px auto 0;
+      transform: rotate(-1.5deg);
+    }
+
+    .nav-menu {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: auto;
+    }
+
+    .nav-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #ffffff;
+      background: linear-gradient(180deg, #fcc4eb 0%, #f6a6de 100%);
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.6), 0 4px 10px rgba(217, 28, 125, 0.14);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(180deg, #f79cd8 0%, #ec77c6 100%);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(180deg, #e52580 0%, #c8126c 100%);
+      box-shadow: 0 6px 16px rgba(200, 18, 108, 0.3);
+      text-shadow: none;
+    }
+
+    .sidebar-donut {
+      width: 195px;
+      height: auto;
+      margin-top: 18px;
+    }
+
+    /* MAIN CONTENT */
+    .main-content {
+      flex: 1;
+      padding: 32px 36px;
+      overflow-x: auto;
+      background: linear-gradient(135deg, #fff8fb 0%, #ffffff 55%, #fff5f9 100%);
+    }
+
+    .page-section {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pill-heading {
+      display: inline-block;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(90deg, #e52580 0%, #ec4399 100%);
+      padding: 10px 30px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 6px 16px rgba(229, 37, 128, 0.22);
+      margin-bottom: 24px;
+    }
+
+    .page-title-plain {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 30px;
+      font-weight: 700;
+      color: #d91c7d;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: #7c6872;
+      margin-bottom: 20px;
+    }
+
+    /* CARDS & GRIDS */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .soft-card {
+      background: var(--pink-card);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .white-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 6px 20px rgba(217, 28, 125, 0.08);
+      border: 1px solid #fbe4ee;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #8f4e6d;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: #c8126c;
+      margin-bottom: 10px;
+    }
+
+    .stat-badge {
+      display: inline-block;
+      background: #ffffff;
+      color: #6b3b52;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 14px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    /* TABLES */
+    .table-card {
+      background: linear-gradient(180deg, #ffeaf5 0%, #fff7fb 100%);
+      border-radius: 24px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+      margin-top: 22px;
+    }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .table-header h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #24121b;
+    }
+
+    .live-pill {
+      background: #e52580;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+
+    .mint-pill {
+      background: #e7f9ef;
+      color: #15803d;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #9e3d6b;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border-bottom: 1px solid #f4cfe0;
+    }
+
+    tbody td {
+      padding: 12px;
+      border-bottom: 1px solid #f7dfea;
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .code-pink { color: #d91c7d; font-weight: 600; }
+    .code-green { color: #15803d; font-weight: 600; }
+    .text-bold { font-weight: 700; }
+
+    /* BUTTONS */
+    .btn-pink {
+      background: linear-gradient(90deg, #e52580 0%, #ee4599 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+
+    .btn-pink:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: #d91c7d;
+      border: 1px solid #f4b6d4;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover {
+      background: #fff2f8;
+    }
+
+    .btn-gray {
+      background: #ffffff;
+      color: #4f3d46;
+      border: 1px solid #e2d1da;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+      cursor: pointer;
+    }
+
+    .btn-sm {
+      padding: 5px 14px;
+      font-size: 12px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .btn-sm-pink { background: #ec4399; color: #fff; }
+    .btn-sm-rose { background: #e877a8; color: #fff; }
+    .btn-link-pink {
+      background: none;
+      border: none;
+      color: #d91c7d;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .btn-link-red {
+      background: none;
+      border: none;
+      color: #e11d48;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    /* FORMS */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #4a2a39;
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 40px;
+      border: 1px solid #f0d7e3;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 0 14px;
+      font-size: 13px;
+      font-family: 'Poppins', sans-serif;
+      color: #2b1822;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: #e52580;
+      box-shadow: 0 0 0 3px rgba(229, 37, 128, 0.14);
+    }
+
+    /* KELOLA AKUN LAYOUT */
+    .akun-grid {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .role-badge {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .role-pemilik { background: #ffe4f1; color: #c8126c; }
+    .role-kasir { background: var(--yellow-bg); color: var(--yellow-text); }
+
+    /* KELOLA BARANG TOOLBAR */
+    .search-toolbar {
+      background: var(--pink-card);
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .search-toolbar input {
+      flex: 1;
+      height: 40px;
+      border: none;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 0 16px;
+      font-size: 13px;
+      font-family: 'Poppins', sans-serif;
+      outline: none;
+    }
+
+    .icon-circle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: #e56ca3;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* TRANSAKSI LAYOUT */
+    .trx-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .trx-meta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .trx-meta-box {
+      background: #fff2f6;
+      border: 1px solid #f7d5e4;
+      border-radius: 14px;
+      padding: 8px 16px;
+      font-size: 12px;
+    }
+
+    .trx-meta-box span {
+      display: block;
+      color: #9b6c81;
+      font-size: 11px;
+    }
+
+    .trx-meta-box strong {
+      color: #2f1722;
+      font-size: 13px;
+    }
+
+    .trx-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .add-item-row {
+      display: grid;
+      grid-template-columns: 110px minmax(0, 1fr) 110px 70px auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .pay-total-box {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid #f4dbe6;
+    }
+
+    .pay-total-box .label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #7c5c6b;
+      margin-bottom: 4px;
+    }
+
+    .pay-total-box .amount {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: #d91c7d;
+    }
+
+    .pay-change-box {
+      background: var(--green-bg);
+      border: 1px solid #bbf7d0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin: 14px 0 18px;
+    }
+
+    .pay-change-box .label {
+      font-size: 12px;
+      color: #166534;
+      margin-bottom: 2px;
+    }
+
+    .pay-change-box .amount {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: #15803d;
+    }
+
+    /* MODAL OVERLAY */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 214, 232, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .receipt-modal {
+      background: #ffffff;
+      width: 100%;
+      max-width: 410px;
+      border-radius: 28px;
+      padding: 28px 26px;
+      box-shadow: 0 20px 50px rgba(200, 18, 108, 0.2);
+      text-align: center;
+    }
+
+    .receipt-badge {
+      display: inline-block;
+      background: #ffeaf4;
+      color: #c8126c;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .receipt-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: #d91c7d;
+      margin-bottom: 16px;
+    }
+
+    .receipt-box {
+      border: 1.5px dashed #e58eb9;
+      border-radius: 18px;
+      padding: 18px;
+      text-align: left;
+      font-size: 12.5px;
+      color: #3a232e;
+      margin-bottom: 18px;
+    }
+
+    .receipt-store {
+      text-align: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f5dce8;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 10px;
+    }
+
+    .receipt-items {
+      border-top: 1px solid #f5dce8;
+      border-bottom: 1px solid #f5dce8;
+      padding: 10px 0;
+      margin: 10px 0;
+    }
+
+    .receipt-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    /* PRINT */
+    @media print {
+      body * { visibility: hidden; }
+      #receipt-modal-overlay, #receipt-modal-overlay * { visibility: visible; }
+      #receipt-modal-overlay {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+      }
+      .receipt-actions { display: none; }
+    }
+
+    @media (max-width: 1024px) {
+      .app-layout { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 198, 220, 0.7);
+      }
+      .nav-menu {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .nav-btn { width: auto; font-size: 15px; padding: 10px 18px; }
+      .sidebar-donut { display: none; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .akun-grid, .trx-grid { grid-template-columns: 1fr; }
+      .add-item-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .main-content { padding: 20px 16px; }
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HALAMAN LOGIN (Surface Pro 8 - 1) -->
+  <section id="login-view" class="gingham-bg">
+    <div class="login-card">
+      <h1 class="login-title">SISTEM D'TOP</h1>
+      <svg class="login-donut" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="60" cy="108" rx="28" ry="4" fill="#ff9ac8" opacity="0.5"/>
+        <path d="M24 54C24 34 40 19 60 19C80 19 96 34 96 54C96 74 80 89 60 89C40 89 24 74 24 54Z" fill="#f5b357" stroke="#4a2218" stroke-width="4"/>
+        <path d="M27 52C27 34 41 21 60 21C79 21 93 34 93 52C93 61 88 64 85 62C81 59 79 68 74 68C69 68 68 61 63 63C59 65 56 76 50 76C44 76 44 65 39 64C34 63 27 61 27 52Z" fill="#ff5ca8" stroke="#4a2218" stroke-width="3.5" stroke-linejoin="round"/>
+        <ellipse cx="60" cy="48" rx="14" ry="10" fill="#ffffff" stroke="#4a2218" stroke-width="3.5"/>
+        <rect x="38" y="34" width="8" height="3.5" rx="1.75" transform="rotate(-25 38 34)" fill="#ffffff"/>
+        <rect x="74" y="31" width="8" height="3.5" rx="1.75" transform="rotate(20 74 31)" fill="#ffe45e"/>
+        <rect x="79" y="50" width="7" height="3.5" rx="1.75" transform="rotate(-40 79 50)" fill="#7cf2ff"/>
+        <circle cx="34" cy="70" r="3" fill="#ff5ca8" stroke="#4a2218" stroke-width="2"/>
+      </svg>
+      <form id="login-form">
+        <div class="login-group">
+          <label for="login-username">Username</label>
+          <input type="text" id="login-username" placeholder="pemilik / kasir" required />
+        </div>
+        <div class="login-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="••••••" required />
+        </div>
+        <button type="submit" class="btn-login">Login</button>
+      </form>
+      <p class="login-hint">Demo: isi username & password bebas lalu klik Login</p>
+    </div>
+  </section>
+
+  <!-- APLIKASI UTAMA (DASHBOARD, KELOLA AKUN, KELOLA BARANG, TRANSAKSI) -->
+  <div id="app-view">
+    <div class="app-layout">
+      <!-- SIDEBAR KONSISTEN -->
+      <aside class="sidebar gingham-sidebar">
+        <div class="brand-logo" onclick="navigate('dashboard')">
+          <div class="brand-wordmark">
+            <span class="pink">D</span><span class="yellow-o"></span><span class="pink">NAT</span><span class="brown-o"></span><span class="pink">P</span>
+          </div>
+          <div class="brand-underline"></div>
+        </div>
+
+        <nav class="nav-menu">
+          <button class="nav-btn active" data-page="dashboard" onclick="navigate('dashboard')">DASHBOARD</button>
+          <button class="nav-btn" data-page="akun" onclick="navigate('akun')">KELOLA AKUN</button>
+          <button class="nav-btn" data-page="barang" onclick="navigate('barang')">KELOLA BARANG</button>
+          <button class="nav-btn" data-page="transaksi" onclick="navigate('transaksi')">TRANSAKSI</button>
+        </nav>
+
+        <!-- Ilustrasi Tumpukan Donat Kawaii -->
+        <svg class="sidebar-donut" viewBox="0 0 220 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Speech bubble kiri -->
+          <circle cx="32" cy="64" r="18" fill="#ffffff" stroke="#6c3b2a" stroke-width="2.5"/>
+          <text x="23" y="71" font-family="Fredoka, sans-serif" font-weight="700" font-size="20" fill="#e0227e">!!!</text>
+          <!-- Speech bubble kanan -->
+          <circle cx="190" cy="128" r="17" fill="#ffffff" stroke="#6c3b2a" stroke-width="2.5"/>
+          <path d="M190 135c-5-4-8-6.5-8-10 0-2.5 2-4.5 4.2-4.5 1.5 0 2.9.8 3.8 2 .9-1.2 2.3-2 3.8-2 2.2 0 4.2 2 4.2 4.5 0 3.5-3 6-8 10z" fill="#ff4fa3"/>
+          <!-- Donat bawah (Vanila) -->
+          <ellipse cx="110" cy="182" rx="52" ry="30" fill="#f7c08a" stroke="#4a2218" stroke-width="3.5"/>
+          <path d="M62 174C62 156 83 144 110 144C137 144 158 156 158 174C158 184 148 190 138 187C130 185 126 193 118 191C110 189 102 195 94 190C84 185 62 187 62 174Z" fill="#fffdf9" stroke="#4a2218" stroke-width="3"/>
+          <circle cx="92" cy="176" r="3" fill="#4a2218"/><circle cx="128" cy="176" r="3" fill="#4a2218"/>
+          <path d="M104 180c2 3 4 3 6 0 2 3 4 3 6 0" stroke="#4a2218" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Donat tengah (Cokelat) -->
+          <ellipse cx="110" cy="128" rx="52" ry="30" fill="#f5b357" stroke="#4a2218" stroke-width="3.5"/>
+          <path d="M62 120C62 102 83 90 110 90C137 90 158 102 158 120C158 130 148 136 138 133C130 131 126 139 118 137C110 135 102 141 94 136C84 131 62 133 62 120Z" fill="#8b4f3a" stroke="#4a2218" stroke-width="3"/>
+          <path d="M89 124c3-4 7-4 10 0M121 124c3-4 7-4 10 0" stroke="#4a2218" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M105 130c0 5 10 5 10 0" fill="#ff5ca8" stroke="#4a2218" stroke-width="2"/>
+          <!-- Donat atas (Strawberry) -->
+          <ellipse cx="110" cy="72" rx="54" ry="32" fill="#f5b357" stroke="#4a2218" stroke-width="3.5"/>
+          <path d="M60 66C60 47 82 34 110 34C138 34 160 47 160 66C160 76 149 82 138 80C129 78 125 86 116 83C107 80 100 88 91 82C80 76 60 78 60 66Z" fill="#ff3c91" stroke="#4a2218" stroke-width="3"/>
+          <ellipse cx="110" cy="60" rx="18" ry="11" fill="#ffffff" stroke="#4a2218" stroke-width="3"/>
+          <path d="M84 68c2 2 5 2 7 0" stroke="#4a2218" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M128 65l6 3-6 3" stroke="#4a2218" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M104 78h12c0 5-3 8-6 8s-6-3-6-8z" fill="#ff8ec2" stroke="#4a2218" stroke-width="2"/>
+        </svg>
+      </aside>
+
+      <!-- KONTEN UTAMA -->
+      <main class="main-content">
+
+        <!-- 1. DASHBOARD D'TOP -->
+        <section id="page-dashboard" class="page-section active">
+          <div class="pill-heading">DASHBOARD D'TOP</div>
+
+          <div class="grid-2">
+            <div class="soft-card">
+              <div class="stat-label">Total Penjualan Hari Ini</div>
+              <div class="stat-value" id="dash-total-penjualan">Rp 1.450.000</div>
+              <span class="stat-badge" id="dash-total-trx">28 Transaksi Selesai</span>
+            </div>
+            <div class="soft-card">
+              <div class="stat-label">Total Varian Donat</div>
+              <div class="stat-value" id="dash-total-varian">14 Varian</div>
+              <span class="stat-badge">Data Barang Aktif</span>
+            </div>
+            <div class="soft-card">
+              <div class="stat-label">Stok Donat Tersedia</div>
+              <div class="stat-value" id="dash-total-stok">320 Pcs</div>
+              <span class="stat-badge">Tervalidasi (Tidak Minus)</span>
+            </div>
+            <div class="soft-card">
+              <div class="stat-label">Pengguna Sistem</div>
+              <div class="stat-value" id="dash-total-akun">3 Akun</div>
+              <span class="stat-badge" id="dash-akun-detail">1 Pemilik • 2 Kasir</span>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-header">
+              <h3>Transaksi Terbaru Hari Ini</h3>
+              <span class="live-pill">Live Update</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>No. Transaksi</th>
+                  <th>Tanggal</th>
+                  <th>Kasir</th>
+                  <th>Total Belanja</th>
+                  <th>Kembalian</th>
+                </tr>
+              </thead>
+              <tbody id="dash-trx-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 2. KELOLA AKUN PENGGUNA -->
+        <section id="page-akun" class="page-section">
+          <div class="pill-heading">KELOLA AKUN PENGGUNA</div>
+
+          <div class="akun-grid">
+            <div class="soft-card">
+              <h3 style="margin-bottom: 16px; font-size: 16px;">Form Data Pengguna</h3>
+              <form id="akun-form">
+                <div class="form-group">
+                  <label>ID Pengguna (id_pengguna)</label>
+                  <input type="text" id="akun-id" class="form-control" readonly />
+                </div>
+                <div class="form-group">
+                  <label>Nama Pengguna (nama_pengguna)</label>
+                  <input type="text" id="akun-nama" class="form-control" placeholder="Masukkan nama lengkap" required />
+                </div>
+                <div class="form-group">
+                  <label>Username</label>
+                  <input type="text" id="akun-username" class="form-control" placeholder="Masukkan username" required />
+                </div>
+                <div class="form-group">
+                  <label>Password</label>
+                  <input type="password" id="akun-password" class="form-control" placeholder="••••••••" />
+                </div>
+                <div class="form-group">
+                  <label>Role Pengguna</label>
+                  <select id="akun-role" class="form-control">
+                    <option value="Kasir">Kasir</option>
+                    <option value="Pemilik">Pemilik</option>
+                  </select>
+                </div>
+                <div style="display:flex; gap:8px; margin-top:18px; flex-wrap:wrap;">
+                  <button type="submit" class="btn-pink">Simpan</button>
+                  <button type="button" class="btn-outline" onclick="resetAkunForm()">Ubah</button>
+                  <button type="button" class="btn-gray" onclick="resetAkunForm()">Batal</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="table-card" style="margin-top:0;">
+              <div class="table-header">
+                <h3>Daftar Akun Terdaftar</h3>
+                <span class="mint-pill">Data Akun Terbaru</span>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID_PENGGUNA</th>
+                    <th>Nama Pengguna</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="akun-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. KELOLA BARANG -->
+        <section id="page-barang" class="page-section">
+          <h1 class="page-title-plain">KELOLA BARANG</h1>
+
+          <div class="grid-4" style="margin-top:16px;">
+            <div class="soft-card" style="padding:18px 20px;">
+              <div class="stat-value" id="brg-total" style="margin-bottom:6px;">8</div>
+              <span class="stat-badge">Total Barang</span>
+            </div>
+            <div class="soft-card" style="padding:18px 20px;">
+              <div class="stat-value" id="brg-stok" style="margin-bottom:6px;">160</div>
+              <span class="stat-badge">Total Stok</span>
+            </div>
+            <div class="soft-card" style="padding:18px 20px;">
+              <div class="stat-value" id="brg-rata" style="margin-bottom:6px;">2.500</div>
+              <span class="stat-badge">Rata-rata Harga</span>
+            </div>
+            <div class="soft-card" style="padding:18px 20px;">
+              <div class="stat-value" id="brg-found" style="margin-bottom:6px;">8</div>
+              <span class="stat-badge">Data Ditemukan</span>
+            </div>
+          </div>
+
+          <div class="search-toolbar">
+            <input type="text" id="barang-search" placeholder="Cari barang berdasarkan nama atau kode..." oninput="renderBarang()" />
+            <button class="icon-circle-btn" title="Tambah Barang" onclick="openBarangModal()">+</button>
+            <button class="btn-pink" onclick="window.print()">Print</button>
+          </div>
+
+          <div class="table-card">
+            <div class="table-header">
+              <h3>Daftar Data Barang</h3>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Kode</th>
+                  <th>Nama Barang</th>
+                  <th>Harga Satuan</th>
+                  <th>Stok</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="barang-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. TRANSAKSI PENJUALAN -->
+        <section id="page-transaksi" class="page-section">
+          <div class="trx-header">
+            <div>
+              <h1 class="page-title-plain">TRANSAKSI PENJUALAN</h1>
+              <p class="page-subtitle">Pencatatan pesanan pembeli, hitung total belanja & kembalian otomatis</p>
+            </div>
+            <div class="trx-meta">
+              <div class="trx-meta-box">
+                <span>No. Transaksi</span>
+                <strong id="trx-no">TRX-20261211-004</strong>
+              </div>
+              <div class="trx-meta-box">
+                <span>Tanggal</span>
+                <strong id="trx-date">11/12/2026 11:05</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="trx-grid">
+            <div>
+              <div class="soft-card" style="margin-bottom:20px;">
+                <h3 style="font-size:16px; margin-bottom:14px;">Tambah Item Belanja</h3>
+                <div class="add-item-row">
+                  <div>
+                    <label style="font-size:12px; display:block; margin-bottom:4px;">Kode Barang</label>
+                    <input type="text" id="trx-kode" class="form-control" value="DNT-001" readonly />
+                  </div>
+                  <div>
+                    <label style="font-size:12px; display:block; margin-bottom:4px;">Nama Barang</label>
+                    <select id="trx-barang-select" class="form-control" onchange="onSelectTrxBarang()"></select>
+                  </div>
+                  <div>
+                    <label style="font-size:12px; display:block; margin-bottom:4px;">Harga</label>
+                    <input type="text" id="trx-harga" class="form-control" value="Rp 2.500" readonly />
+                  </div>
+                  <div>
+                    <label style="font-size:12px; display:block; margin-bottom:4px;">Qty</label>
+                    <input type="number" id="trx-qty" class="form-control" min="1" value="1" />
+                  </div>
+                  <button type="button" class="btn-pink" style="height:40px;" onclick="addToCart()">+ Tambah</button>
+                </div>
+              </div>
+
+              <div class="white-card">
+                <h3 style="font-size:16px; margin-bottom:14px;">Keranjang Belanja Pembeli</h3>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Kode</th>
+                      <th>Nama Barang</th>
+                      <th>Harga Satuan</th>
+                      <th>Jumlah</th>
+                      <th>Subtotal</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cart-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="soft-card">
+              <h3 style="font-size:17px; margin-bottom:16px;">Pembayaran</h3>
+              <div class="pay-total-box">
+                <div class="label">TOTAL BELANJA (TOTAL_BELANJA)</div>
+                <div class="amount" id="pay-total">Rp 0</div>
+              </div>
+
+              <div class="form-group">
+                <label>Uang Bayar (uang_bayar)</label>
+                <input type="number" id="pay-bayar" class="form-control" value="50000" min="0" step="500" oninput="updatePaymentSummary()" style="font-weight:700; font-size:16px; height:46px;" />
+              </div>
+
+              <div class="pay-change-box">
+                <div class="label">Uang Kembalian (uang_kembalian)</div>
+                <div class="amount" id="pay-kembali">Rp 0</div>
+              </div>
+
+              <button class="btn-pink" style="width:100%; padding:12px; margin-bottom:10px;" onclick="saveAndShowReceipt()">Simpan & Cetak Struk</button>
+              <button class="btn-gray" style="width:100%; padding:10px;" onclick="resetTransaction()">Reset Transaksi</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL STRUK PEMBAYARAN (Frame 8) -->
+  <div id="receipt-modal-overlay" class="modal-overlay">
+    <div class="receipt-modal">
+      <div class="receipt-badge">Transaksi Berhasil</div>
+      <div class="receipt-title">STRUK PEMBAYARAN</div>
+
+      <div class="receipt-box">
+        <div class="receipt-store">
+          <strong>UMKM DONAT TOP (D'TOP)</strong><br/>
+          <span style="color:#7a5c6b; font-size:11.5px;">Jl. Raya Pekalongan, Jawa Tengah</span>
+        </div>
+
+        <div class="receipt-row"><span>No. Transaksi:</span><strong id="rec-no">TRX-20261211-004</strong></div>
+        <div class="receipt-row"><span>Tanggal:</span><span id="rec-date">11/12/2026 11:05</span></div>
+        <div class="receipt-row"><span>Kasir:</span><span id="rec-kasir">Kasir</span></div>
+
+        <div class="receipt-items" id="rec-items"></div>
+
+        <div class="receipt-row"><strong>TOTAL BELANJA</strong><strong id="rec-total">Rp 0</strong></div>
+        <div class="receipt-row"><span>TUNAI / BAYAR</span><span id="rec-bayar">Rp 0</span></div>
+        <div class="receipt-row" style="color:#15803d;"><strong>KEMBALIAN</strong><strong id="rec-kembali">Rp 0</strong></div>
+
+        <p style="text-align:center; color:#7a5c6b; font-size:11.5px; margin-top:14px;">
+          Terima Kasih Telah Berbelanja<br/>di UMKM Donat Top!
+        </p>
+      </div>
+
+      <div class="receipt-actions">
+        <button class="btn-pink" onclick="window.print()">Cetak Struk (Print)</button>
+        <button class="btn-outline" onclick="closeReceiptModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT BARANG -->
+  <div id="barang-modal-overlay" class="modal-overlay">
+    <div class="receipt-modal" style="text-align:left;">
+      <h3 class="font-display" style="color:#d91c7d; font-size:22px; margin-bottom:16px;" id="barang-modal-title">Tambah Barang</h3>
+      <form id="barang-form">
+        <div class="form-group">
+          <label>Kode Barang</label>
+          <input type="text" id="brg-input-kode" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>Nama Barang</label>
+          <input type="text" id="brg-input-nama" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>Harga Satuan (Rp)</label>
+          <input type="number" id="brg-input-harga" class="form-control" min="0" required />
+        </div>
+        <div class="form-group">
+          <label>Stok</label>
+          <input type="number" id="brg-input-stok" class="form-control" min="0" required />
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px;">
+          <button type="button" class="btn-gray" onclick="closeBarangModal()">Batal</button>
+          <button type="submit" class="btn-pink">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // DATA AWAL SESUAI DESAIN
+    let currentKasir = 'Kasir';
+
+    let akunList = [
+      { id: 'USR-001', nama: 'Pemilik', username: 'pemilik', role: 'Pemilik' },
+      { id: 'USR-002', nama: 'Kasir', username: 'kasir', role: 'Kasir' },
+      { id: 'USR-003', nama: 'Kasir 2', username: 'kasir_2', role: 'Kasir' }
+    ];
+
+    let barangList = [
+      { kode: 'B001', nama: 'Donat isi cokelat', harga: 2500, stok: 20 },
+      { kode: 'B002', nama: 'Donat isi vanilla', harga: 2500, stok: 20 },
+      { kode: 'B003', nama: 'Donat isi green tea', harga: 2500, stok: 20 },
+      { kode: 'B004', nama: 'Donat isi tiramisu', harga: 2500, stok: 20 },
+      { kode: 'B005', nama: 'Donat isi meses cokelat', harga: 2500, stok: 20 },
+      { kode: 'B006', nama: 'Donat isi meses pelangi', harga: 2500, stok: 20 },
+      { kode: 'B007', nama: 'Donat isi strawberry', harga: 2500, stok: 20 },
+      { kode: 'B008', nama: 'Donat isi taro', harga: 2500, stok: 20 }
+    ];
+
+    let trxHistory = [
+      { no: 'TRX-20261211-003', tanggal: '11/12/2026 10:42', kasir: 'Alya Febriana', total: 45000, kembalian: 5000 },
+      { no: 'TRX-20261211-002', tanggal: '11/12/2026 10:15', kasir: 'Tuti Rahmawati', total: 30000, kembalian: 0 }
+    ];
+
+    let cart = [
+      { kode: 'DNT-001', nama: 'Donat Isi Strawberry', harga: 2500, qty: 3 },
+      { kode: 'DNT-002', nama: 'Donat Isi Cokelat', harga: 2500, qty: 4 }
+    ];
+
+    let editingAkunIndex = -1;
+    let editingBarangIndex = -1;
+
+    function rupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    // LOGIN
+    document.getElementById('login-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const user = document.getElementById('login-username').value.trim();
+      currentKasir = user ? user : 'Kasir';
+      document.getElementById('login-view').style.display = 'none';
+      document.getElementById('app-view').style.display = 'block';
+      initAll();
+    });
+
+    function navigate(page) {
+      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('page-' + page).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.page === page);
+      });
+      if (page === 'dashboard') renderDashboard();
+      if (page === 'akun') renderAkun();
+      if (page === 'barang') renderBarang();
+      if (page === 'transaksi') renderTransaksi();
+    }
+
+    function initAll() {
+      resetAkunForm();
+      renderDashboard();
+      renderAkun();
+      renderBarang();
+      renderTransaksi();
+    }
+
+    // DASHBOARD
+    function renderDashboard() {
+      const pemilikCount = akunList.filter(a => a.role === 'Pemilik').length;
+      const kasirCount = akunList.filter(a => a.role === 'Kasir').length;
+      const totalStok = barangList.reduce((acc, b) => acc + b.stok, 0);
+
+      document.getElementById('dash-total-varian').textContent = barangList.length + ' Varian';
+      document.getElementById('dash-total-stok').textContent = totalStok + ' Pcs';
+      document.getElementById('dash-total-akun').textContent = akunList.length + ' Akun';
+      document.getElementById('dash-akun-detail').textContent = `${pemilikCount} Pemilik • ${kasirCount} Kasir`;
+
+      const tbody = document.getElementById('dash-trx-tbody');
+      tbody.innerHTML = trxHistory.map(t => `
+        <tr>
+          <td class="code-pink">${t.no}</td>
+          <td>${t.tanggal}</td>
+          <td>${t.kasir}</td>
+          <td class="text-bold">${rupiah(t.total)}</td>
+          <td class="code-green">${rupiah(t.kembalian)}</td>
+        </tr>
+      `).join('');
+    }
+
+    // KELOLA AKUN
+    function nextAkunId() {
+      const num = akunList.length + 1;
+      return 'USR-' + String(num).padStart(3, '0');
+    }
+
+    function resetAkunForm() {
+      editingAkunIndex = -1;
+      document.getElementById('akun-id').value = nextAkunId();
+      document.getElementById('akun-nama').value = '';
+      document.getElementById('akun-username').value = '';
+      document.getElementById('akun-password').value = '';
+      document.getElementById('akun-role').value = 'Kasir';
+    }
+
+    function renderAkun() {
+      const tbody = document.getElementById('akun-tbody');
+      tbody.innerHTML = akunList.map((a, idx) => `
+        <tr>
+          <td class="text-bold">${a.id}</td>
+          <td>${a.nama}</td>
+          <td>${a.username}</td>
+          <td><span class="role-badge ${a.role === 'Pemilik' ? 'role-pemilik' : 'role-kasir'}">${a.role}</span></td>
+          <td>
+            <button class="btn-link-pink" onclick="editAkun(${idx})">Ubah</button><br/>
+            <button class="btn-link-red" onclick="deleteAkun(${idx})">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('akun-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const data = {
+        id: document.getElementById('akun-id').value,
+        nama: document.getElementById('akun-nama').value.trim(),
+        username: document.getElementById('akun-username').value.trim(),
+        role: document.getElementById('akun-role').value
+      };
+      if (editingAkunIndex >= 0) {
+        akunList[editingAkunIndex] = data;
+      } else {
+        akunList.push(data);
+      }
+      resetAkunForm();
+      renderAkun();
+      renderDashboard();
+    });
+
+    function editAkun(idx) {
+      editingAkunIndex = idx;
+      const a = akunList[idx];
+      document.getElementById('akun-id').value = a.id;
+      document.getElementById('akun-nama').value = a.nama;
+      document.getElementById('akun-username').value = a.username;
+      document.getElementById('akun-role').value = a.role;
+    }
+
+    function deleteAkun(idx) {
+      if (confirm('Hapus akun ini?')) {
+        akunList.splice(idx, 1);
+        resetAkunForm();
+        renderAkun();
+        renderDashboard();
+      }
+    }
+
+    // KELOLA BARANG
+    function renderBarang() {
+      const q = (document.getElementById('barang-search')?.value || '').toLowerCase();
+      const filtered = barangList.filter(b =>
+        b.nama.toLowerCase().includes(q) || b.kode.toLowerCase().includes(q)
+      );
+
+      const totalStok = barangList.reduce((acc, b) => acc + b.stok, 0);
+      const avgHarga = barangList.length
+        ? Math.round(barangList.reduce((acc, b) => acc + b.harga, 0) / barangList.length)
+        : 0;
+
+      document.getElementById('brg-total').textContent = barangList.length;
+      document.getElementById('brg-stok').textContent = totalStok;
+      document.getElementById('brg-rata').textContent = avgHarga.toLocaleString('id-ID');
+      document.getElementById('brg-found').textContent = filtered.length;
+
+      const tbody = document.getElementById('barang-tbody');
+      tbody.innerHTML = filtered.map((b, i) => {
+        const realIdx = barangList.indexOf(b);
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td class="code-green">${b.kode}</td>
+            <td>${b.nama}</td>
+            <td>${rupiah(b.harga)}</td>
+            <td class="text-bold">${b.stok}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn-sm btn-sm-rose" onclick="deleteBarang(${realIdx})">Hapus</button>
+              <button class="btn-sm btn-sm-pink" onclick="openBarangModal(${realIdx})">Edit</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openBarangModal(idx = -1) {
+      editingBarangIndex = idx;
+      if (idx >= 0) {
+        const b = barangList[idx];
+        document.getElementById('barang-modal-title').textContent = 'Edit Barang';
+        document.getElementById('brg-input-kode').value = b.kode;
+        document.getElementById('brg-input-nama').value = b.nama;
+        document.getElementById('brg-input-harga').value = b.harga;
+        document.getElementById('brg-input-stok').value = b.stok;
+      } else {
+        document.getElementById('barang-modal-title').textContent = 'Tambah Barang';
+        document.getElementById('brg-input-kode').value = 'B' + String(barangList.length + 1).padStart(3, '0');
+        document.getElementById('brg-input-nama').value = '';
+        document.getElementById('brg-input-harga').value = 2500;
+        document.getElementById('brg-input-stok').value = 20;
+      }
+      document.getElementById('barang-modal-overlay').classList.add('open');
+    }
+
+    function closeBarangModal() {
+      document.getElementById('barang-modal-overlay').classList.remove('open');
+    }
+
+    document.getElementById('barang-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const data = {
+        kode: document.getElementById('brg-input-kode').value.trim(),
+        nama: document.getElementById('brg-input-nama').value.trim(),
+        harga: parseInt(document.getElementById('brg-input-harga').value, 10) || 0,
+        stok: parseInt(document.getElementById('brg-input-stok').value, 10) || 0
+      };
+      if (editingBarangIndex >= 0) {
+        barangList[editingBarangIndex] = data;
+      } else {
+        barangList.push(data);
+      }
+      closeBarangModal();
+      renderBarang();
+      renderTransaksi();
+      renderDashboard();
+    });
+
+    function deleteBarang(idx) {
+      if (confirm('Hapus barang ini?')) {
+        barangList.splice(idx, 1);
+        renderBarang();
+        renderTransaksi();
+        renderDashboard();
+      }
+    }
+
+    // TRANSAKSI
+    function renderTransaksi() {
+      const sel = document.getElementById('trx-barang-select');
+      sel.innerHTML = barangList.map((b, i) => `<option value="${i}">${b.nama}</option>`).join('');
+      onSelectTrxBarang();
+      renderCart();
+    }
+
+    function onSelectTrxBarang() {
+      const idx = document.getElementById('trx-barang-select').value;
+      const b = barangList[idx];
+      if (!b) return;
+      document.getElementById('trx-kode').value = b.kode;
+      document.getElementById('trx-harga').value = rupiah(b.harga);
+    }
+
+    function addToCart() {
+      const idx = document.getElementById('trx-barang-select').value;
+      const b = barangList[idx];
+      const qty = parseInt(document.getElementById('trx-qty').value, 10) || 1;
+      if (!b || qty < 1) return;
+
+      const existing = cart.find(c => c.kode === b.kode);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        cart.push({ kode: b.kode, nama: b.nama, harga: b.harga, qty: qty });
+      }
+      renderCart();
+    }
+
+    function removeFromCart(idx) {
+      cart.splice(idx, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      const tbody = document.getElementById('cart-tbody');
+      if (cart.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#9b7a8a;">Keranjang kosong</td></tr>';
+      } else {
+        tbody.innerHTML = cart.map((item, idx) => `
+          <tr>
+            <td class="code-pink">${item.kode}</td>
+            <td>${item.nama}</td>
+            <td>${rupiah(item.harga)}</td>
+            <td class="text-bold">${item.qty}</td>
+            <td class="text-bold">${rupiah(item.harga * item.qty)}</td>
+            <td><button class="btn-link-red" onclick="removeFromCart(${idx})">Hapus</button></td>
+          </tr>
+        `).join('');
+      }
+      updatePaymentSummary();
+    }
+
+    function updatePaymentSummary() {
+      const total = cart.reduce((acc, item) => acc + item.harga * item.qty, 0);
+      const bayar = parseInt(document.getElementById('pay-bayar').value, 10) || 0;
+      const kembali = Math.max(0, bayar - total);
+
+      document.getElementById('pay-total').textContent = rupiah(total);
+      document.getElementById('pay-kembali').textContent = rupiah(kembali);
+    }
+
+    function resetTransaction() {
+      cart = [];
+      document.getElementById('pay-bayar').value = 0;
+      renderCart();
+    }
+
+    function saveAndShowReceipt() {
+      if (cart.length === 0) {
+        alert('Tambahkan minimal 1 item ke keranjang belanja.');
+        return;
+      }
+      const total = cart.reduce((acc, item) => acc + item.harga * item.qty, 0);
+      const bayar = parseInt(document.getElementById('pay-bayar').value, 10) || 0;
+      if (bayar < total) {
+        alert('Uang bayar kurang dari total belanja.');
+        return;
+      }
+      const kembali = bayar - total;
+      const trxNo = document.getElementById('trx-no').textContent;
+      const trxDate = document.getElementById('trx-date').textContent;
+
+      // Isi Modal Struk
+      document.getElementById('rec-no').textContent = trxNo;
+      document.getElementById('rec-date').textContent = trxDate;
+      document.getElementById('rec-kasir').textContent = currentKasir;
+      document.getElementById('rec-items').innerHTML = cart.map(item => `
+        <div style="margin-bottom:8px;">
+          <div style="font-weight:600;">${item.nama} (${item.kode})</div>
+          <div class="receipt-row" style="margin-bottom:0; color:#6b525e;">
+            <span>${item.qty} x ${rupiah(item.harga)}</span>
+            <span>${rupiah(item.qty * item.harga)}</span>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('rec-total').textContent = rupiah(total);
+      document.getElementById('rec-bayar').textContent = rupiah(bayar);
+      document.getElementById('rec-kembali').textContent = rupiah(kembali);
+
+      // Tambah ke riwayat dashboard
+      trxHistory.unshift({ no: trxNo, tanggal: trxDate, kasir: currentKasir, total, kembalian: kembali });
+      renderDashboard();
+
+      document.getElementById('receipt-modal-overlay').classList.add('open');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receipt-modal-overlay').classList.remove('open');
+    }
+  </script>
+</body>
+</html>
