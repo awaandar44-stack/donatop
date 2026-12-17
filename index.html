@@ -25,6 +25,8 @@
       --white: #ffffff;
       --shadow-card: 0 6px 20px rgba(217, 28, 125, 0.08);
       --shadow-btn: 0 4px 0 rgba(163, 18, 92, 0.2);
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
@@ -38,19 +40,21 @@
       color: var(--text-dark);
       min-height: 100vh;
       background-color: #ffffff;
+      overflow-x: hidden;
     }
 
     .font-display {
       font-family: 'Fredoka', sans-serif;
     }
 
-    /* Gingham Pastel Pattern */
+    /* Animated Gingham Pastel Pattern */
     .gingham-bg {
       background-color: #ffffff;
       background-image:
         linear-gradient(90deg, rgba(255, 198, 220, 0.45) 50%, transparent 50%),
         linear-gradient(rgba(255, 198, 220, 0.45) 50%, transparent 50%);
       background-size: 64px 64px;
+      animation: ginghamDrift 18s linear infinite;
     }
 
     .gingham-sidebar {
@@ -59,25 +63,95 @@
         linear-gradient(90deg, rgba(255, 198, 220, 0.4) 50%, transparent 50%),
         linear-gradient(rgba(255, 198, 220, 0.4) 50%, transparent 50%);
       background-size: 48px 48px;
+      animation: ginghamDriftSide 22s linear infinite;
+    }
+
+    @keyframes ginghamDrift {
+      0% { background-position: 0 0; }
+      100% { background-position: 64px 64px; }
+    }
+
+    @keyframes ginghamDriftSide {
+      0% { background-position: 0 0; }
+      100% { background-position: 48px 48px; }
+    }
+
+    /* Floating Ambient Layer (Login & App) */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .float-deco {
+      position: absolute;
+      opacity: 0.65;
+      will-change: transform;
+      animation: floatBob var(--dur, 7s) ease-in-out var(--delay, 0s) infinite alternate;
+    }
+
+    .float-sprinkle {
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(217, 28, 125, 0.14);
+    }
+
+    @keyframes floatBob {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(var(--r1, -12deg)) scale(0.96);
+      }
+      50% {
+        transform: translate3d(var(--dx, 10px), var(--dy, -18px), 0) rotate(var(--r2, 18deg)) scale(1.06);
+      }
+      100% {
+        transform: translate3d(calc(var(--dx, 10px) * -0.5), var(--dy2, 14px), 0) rotate(var(--r3, 35deg)) scale(0.98);
+      }
+    }
+
+    @keyframes slowSpinFloat {
+      0% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-16px) rotate(16deg); }
+      100% { transform: translateY(0) rotate(0deg); }
     }
 
     /* LOGIN VIEW */
     #login-view {
+      position: relative;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 24px;
+      overflow: hidden;
+      transition: opacity 0.45s var(--smooth), transform 0.45s var(--smooth);
+    }
+
+    #login-view.login-exiting {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
     }
 
     .login-card {
-      background: #ffffff;
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(6px);
       width: 100%;
       max-width: 400px;
       border-radius: 28px;
       padding: 40px 36px 44px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.14);
+      box-shadow: 0 20px 50px rgba(217, 28, 125, 0.16), 0 8px 20px rgba(0, 0, 0, 0.08);
       text-align: center;
+      border: 2px solid rgba(255, 224, 238, 0.9);
+      animation: cardPopIn 0.75s var(--spring) both;
+    }
+
+    @keyframes cardPopIn {
+      0% { opacity: 0; transform: translateY(34px) scale(0.84) rotate(-1.5deg); }
+      65% { opacity: 1; transform: translateY(-6px) scale(1.02) rotate(0.5deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
     }
 
     .login-title {
@@ -87,18 +161,96 @@
       color: var(--pink-primary);
       letter-spacing: 0.5px;
       margin-bottom: 14px;
+      animation: cuteTitleBounce 0.8s var(--spring) 0.12s both;
+    }
+
+    @keyframes cuteTitleBounce {
+      0% { opacity: 0; transform: scale(0.75) translateY(-10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .login-donut-wrap {
+      position: relative;
+      width: 96px;
+      height: 92px;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
     }
 
     .login-donut {
-      width: 84px;
-      height: 84px;
-      margin: 0 auto 24px;
+      width: 86px;
+      height: 86px;
       display: block;
+      transform-origin: center;
+      animation: heroDonutFloat 3.4s ease-in-out infinite;
+      transition: transform 0.3s var(--spring);
+      filter: drop-shadow(0 6px 10px rgba(217, 28, 125, 0.18));
+    }
+
+    .login-donut-wrap:hover .login-donut {
+      animation: heroDonutWiggle 0.65s var(--spring) infinite;
+    }
+
+    .login-donut-wrap.peek-left .login-donut {
+      transform: rotate(-11deg) translateY(-4px) scale(1.06);
+      animation: none;
+    }
+
+    .login-donut-wrap.peek-right .login-donut {
+      transform: rotate(11deg) translateY(-4px) scale(1.06);
+      animation: none;
+    }
+
+    .login-donut-wrap.spin-happy .login-donut {
+      animation: spinHappy 0.55s var(--spring) forwards;
+    }
+
+    @keyframes heroDonutFloat {
+      0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+      50% { transform: translateY(-9px) rotate(4deg) scale(1.04); }
+    }
+
+    @keyframes heroDonutWiggle {
+      0%, 100% { transform: rotate(-10deg) scale(1.08, 0.94); }
+      50% { transform: rotate(10deg) scale(0.95, 1.08); }
+    }
+
+    @keyframes spinHappy {
+      0% { transform: scale(1) rotate(0deg); }
+      45% { transform: scale(1.22, 0.85) rotate(190deg); }
+      100% { transform: scale(1.1) rotate(360deg); }
+    }
+
+    .login-sparkle {
+      position: absolute;
+      font-size: 15px;
+      color: #ff69b4;
+      pointer-events: none;
+      animation: sparkleTwinkle 2.2s ease-in-out infinite;
+    }
+    .login-sparkle.s1 { top: -2px; left: -2px; color: #f8d048; animation-delay: 0s; }
+    .login-sparkle.s2 { top: 8px; right: -4px; color: #ff4fa3; font-size: 13px; animation-delay: 0.7s; }
+    .login-sparkle.s3 { bottom: 8px; left: -6px; color: #7cd8ff; font-size: 11px; animation-delay: 1.3s; }
+
+    @keyframes sparkleTwinkle {
+      0%, 100% { transform: scale(0.55) rotate(0deg); opacity: 0.45; }
+      50% { transform: scale(1.25) rotate(22deg); opacity: 1; }
     }
 
     .login-group {
       text-align: left;
       margin-bottom: 18px;
+      animation: slideUpSoft 0.55s var(--smooth) both;
+    }
+    .login-group:nth-of-type(1) { animation-delay: 0.18s; }
+    .login-group:nth-of-type(2) { animation-delay: 0.26s; }
+
+    @keyframes slideUpSoft {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .login-group label {
@@ -112,55 +264,92 @@
     .login-group input {
       width: 100%;
       height: 44px;
-      border: none;
-      border-radius: 8px;
-      background: #dcdcdc;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      background: #e2e2e2;
       padding: 0 14px;
       font-size: 14px;
       font-family: 'Poppins', sans-serif;
       outline: none;
-      transition: background 0.2s, box-shadow 0.2s;
+      transition: background 0.2s, box-shadow 0.25s, transform 0.2s var(--spring), border-color 0.2s;
     }
 
     .login-group input:focus {
-      background: #e9e9e9;
-      box-shadow: 0 0 0 3px rgba(217, 28, 125, 0.25);
+      background: #fff8fb;
+      border-color: #f497c6;
+      box-shadow: 0 0 0 4px rgba(217, 28, 125, 0.16);
+      transform: translateY(-2px);
     }
 
     .btn-login {
+      position: relative;
+      overflow: hidden;
       margin-top: 12px;
-      background: #f5b9b9;
+      background: linear-gradient(90deg, #f39ebd 0%, #f076ab 100%);
       color: #ffffff;
       border: none;
       border-radius: 999px;
-      padding: 10px 44px;
+      padding: 11px 46px;
       font-size: 15px;
       font-weight: 600;
       font-family: 'Poppins', sans-serif;
       cursor: pointer;
-      transition: transform 0.15s, background 0.2s;
+      box-shadow: 0 6px 16px rgba(229, 37, 128, 0.22);
+      transition: transform 0.25s var(--spring), background 0.25s, box-shadow 0.25s;
+      animation: slideUpSoft 0.55s var(--smooth) 0.34s both;
+    }
+
+    .btn-login::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -80%;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.55), transparent);
+      transform: skewX(-20deg);
+      animation: sheenSweep 3.8s ease-in-out infinite;
     }
 
     .btn-login:hover {
-      background: var(--pink-hot);
-      transform: translateY(-1px);
+      background: linear-gradient(90deg, #e52580 0%, #f04b9f 100%);
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 10px 22px rgba(229, 37, 128, 0.32);
+    }
+
+    .btn-login:active {
+      transform: scale(0.96, 0.9);
     }
 
     .login-hint {
       margin-top: 14px;
       font-size: 11px;
       color: #9b848e;
+      animation: slideUpSoft 0.55s var(--smooth) 0.42s both;
     }
 
     /* APP SHELL */
     #app-view {
       display: none;
       min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    #app-view.app-entering .sidebar {
+      animation: sidebarSlideIn 0.55s var(--spring) both;
+    }
+
+    @keyframes sidebarSlideIn {
+      from { opacity: 0; transform: translateX(-28px); }
+      to { opacity: 1; transform: translateX(0); }
     }
 
     .app-layout {
       display: flex;
       min-height: 100vh;
+      position: relative;
+      z-index: 2;
     }
 
     /* SIDEBAR */
@@ -176,12 +365,18 @@
       top: 0;
       height: 100vh;
       overflow-y: auto;
+      overflow-x: hidden;
     }
 
     .brand-logo {
       margin-bottom: 26px;
       text-align: center;
       cursor: pointer;
+      transition: transform 0.25s var(--spring);
+    }
+
+    .brand-logo:hover {
+      transform: scale(1.04);
     }
 
     .brand-wordmark {
@@ -192,6 +387,21 @@
       line-height: 1;
       display: inline-flex;
       align-items: center;
+    }
+
+    .brand-wordmark .b-char {
+      display: inline-block;
+      transition: transform 0.25s var(--spring);
+    }
+
+    .brand-logo:hover .brand-wordmark .b-char {
+      animation: letterHop 0.6s var(--spring) calc(var(--ci, 0) * 0.05s) both;
+    }
+
+    @keyframes letterHop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-7px) scale(1.12, 0.92); }
+      75% { transform: translateY(2px) scale(0.95, 1.06); }
     }
 
     .brand-wordmark .pink { color: #e0227e; }
@@ -205,6 +415,7 @@
       box-shadow: inset 0 0 0 5px #ffffff;
       margin: 0 2px;
       transform: translateY(2px);
+      animation: subtleDonutPulse 4s ease-in-out infinite;
     }
     .brand-wordmark .brown-o {
       display: inline-block;
@@ -216,6 +427,23 @@
       box-shadow: inset 0 0 0 5px #ffffff;
       margin: 0 2px;
       transform: translateY(2px);
+      animation: subtleDonutPulse 4s ease-in-out 2s infinite;
+    }
+
+    .brand-logo:hover .yellow-o,
+    .brand-logo:hover .brown-o {
+      animation: spinCuteO 0.7s var(--spring) both;
+    }
+
+    @keyframes subtleDonutPulse {
+      0%, 100% { transform: translateY(2px) scale(1); }
+      50% { transform: translateY(0px) scale(1.09); }
+    }
+
+    @keyframes spinCuteO {
+      0% { transform: translateY(2px) scale(1) rotate(0deg); }
+      50% { transform: translateY(-5px) scale(1.18) rotate(180deg); }
+      100% { transform: translateY(2px) scale(1) rotate(360deg); }
     }
 
     .brand-underline {
@@ -225,6 +453,13 @@
       border-radius: 999px;
       margin: 4px auto 0;
       transform: rotate(-1.5deg);
+      transform-origin: center;
+      animation: underlineWiggle 3.8s ease-in-out infinite;
+    }
+
+    @keyframes underlineWiggle {
+      0%, 100% { transform: rotate(-1.5deg) scaleX(1); }
+      50% { transform: rotate(1.2deg) scaleX(1.06); }
     }
 
     .nav-menu {
@@ -236,6 +471,8 @@
     }
 
     .nav-btn {
+      position: relative;
+      overflow: hidden;
       width: 100%;
       border: none;
       border-radius: 999px;
@@ -249,24 +486,144 @@
       box-shadow: inset 0 2px 4px rgba(255,255,255,0.6), 0 4px 10px rgba(217, 28, 125, 0.14);
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
       cursor: pointer;
-      transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+      transition: transform 0.28s var(--spring), background 0.25s, box-shadow 0.25s;
+    }
+
+    #app-view.app-entering .nav-btn {
+      animation: navPopIn 0.55s var(--spring) calc(0.08s * var(--ni, 1)) both;
+    }
+
+    @keyframes navPopIn {
+      from { opacity: 0; transform: translateX(-20px) scale(0.88); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
     }
 
     .nav-btn:hover {
-      transform: translateY(-2px);
+      transform: translateY(-3px) scale(1.03);
       background: linear-gradient(180deg, #f79cd8 0%, #ec77c6 100%);
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.7), 0 8px 18px rgba(217, 28, 125, 0.22);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.95, 0.88);
     }
 
     .nav-btn.active {
       background: linear-gradient(180deg, #e52580 0%, #c8126c 100%);
-      box-shadow: 0 6px 16px rgba(200, 18, 108, 0.3);
+      box-shadow: 0 6px 18px rgba(200, 18, 108, 0.34);
       text-shadow: none;
+      transform: scale(1.02);
     }
 
+    .nav-btn.active::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -80%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.38), transparent);
+      transform: skewX(-22deg);
+      animation: sheenSweep 4s ease-in-out infinite;
+    }
+
+    @keyframes sheenSweep {
+      0%, 55% { left: -80%; }
+      100% { left: 145%; }
+    }
+
+    /* Kawaii Donut Stack Mascot */
     .sidebar-donut {
       width: 195px;
       height: auto;
       margin-top: 18px;
+      cursor: pointer;
+      transform-origin: bottom center;
+      filter: drop-shadow(0 8px 14px rgba(217, 28, 125, 0.14));
+      transition: transform 0.25s var(--spring);
+      overflow: visible;
+    }
+
+    .sidebar-donut:hover {
+      transform: scale(1.04) translateY(-3px);
+    }
+
+    .sidebar-donut .donut-bottom {
+      transform-origin: 110px 182px;
+      animation: jellyBreath 3.6s ease-in-out infinite;
+    }
+    .sidebar-donut .donut-middle {
+      transform-origin: 110px 128px;
+      animation: jellyBreath 3.6s ease-in-out 0.22s infinite;
+    }
+    .sidebar-donut .donut-top {
+      transform-origin: 110px 72px;
+      animation: jellyBreath 3.6s ease-in-out 0.44s infinite;
+    }
+    .sidebar-donut .bubble-excl {
+      transform-origin: 32px 64px;
+      animation: exclWiggle 2.8s ease-in-out infinite;
+    }
+    .sidebar-donut .bubble-heart {
+      transform-origin: 190px 128px;
+      animation: heartPop 1.8s ease-in-out infinite;
+    }
+    .sidebar-donut .heart-shape {
+      transform-origin: 190px 127px;
+      animation: innerHeartBeat 1.2s ease-in-out infinite;
+    }
+    .sidebar-donut .kawaii-eye {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: kawaiiBlink 4.6s ease-in-out infinite;
+    }
+    .sidebar-donut .kawaii-blush {
+      animation: blushPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes jellyBreath {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      50% { transform: translateY(-3.5px) scale(1.025, 0.975); }
+    }
+
+    @keyframes exclWiggle {
+      0%, 100% { transform: rotate(-6deg) scale(1); }
+      35% { transform: rotate(9deg) scale(1.08); }
+      65% { transform: rotate(-3deg) scale(1.02); }
+    }
+
+    @keyframes heartPop {
+      0%, 100% { transform: translateY(0) rotate(3deg); }
+      50% { transform: translateY(-7px) rotate(-4deg); }
+    }
+
+    @keyframes innerHeartBeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.18); }
+      45% { transform: scale(0.95); }
+      65% { transform: scale(1.14); }
+    }
+
+    @keyframes kawaiiBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.12); }
+    }
+
+    @keyframes blushPulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.85; }
+    }
+
+    .sidebar-donut.donut-jiggle {
+      animation: mascotJump 0.65s var(--spring) !important;
+    }
+
+    @keyframes mascotJump {
+      0% { transform: scale(1, 1) translateY(0); }
+      25% { transform: scale(1.16, 0.82) translateY(8px); }
+      55% { transform: scale(0.9, 1.16) translateY(-18px) rotate(-4deg); }
+      78% { transform: scale(1.06, 0.94) translateY(0) rotate(3deg); }
+      100% { transform: scale(1, 1) translateY(0) rotate(0); }
     }
 
     /* MAIN CONTENT */
@@ -274,24 +631,50 @@
       flex: 1;
       padding: 32px 36px;
       overflow-x: auto;
-      background: linear-gradient(135deg, #fff8fb 0%, #ffffff 55%, #fff5f9 100%);
+      background: linear-gradient(135deg, rgba(255, 248, 251, 0.92) 0%, rgba(255, 255, 255, 0.94) 55%, rgba(255, 245, 249, 0.92) 100%);
+      position: relative;
     }
 
     .page-section {
       display: none;
-      animation: fadeIn 0.2s ease;
     }
 
     .page-section.active {
       display: block;
+      animation: pageEnter 0.45s var(--smooth) both;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Staggered Pop for Cards Inside Active Page */
+    .page-section.active .pill-heading,
+    .page-section.active .page-title-plain {
+      animation: headingPop 0.55s var(--spring) both;
+    }
+
+    .page-section.active .soft-card,
+    .page-section.active .white-card,
+    .page-section.active .search-toolbar,
+    .page-section.active .table-card {
+      animation: cardStagger 0.55s var(--spring) calc(var(--st, 0) * 0.06s) both;
+    }
+
+    @keyframes headingPop {
+      0% { opacity: 0; transform: translateX(-16px) scale(0.92); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    @keyframes cardStagger {
+      0% { opacity: 0; transform: translateY(18px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .pill-heading {
+      position: relative;
+      overflow: hidden;
       display: inline-block;
       font-family: 'Fredoka', sans-serif;
       font-size: 28px;
@@ -301,8 +684,20 @@
       padding: 10px 30px;
       border-radius: 999px;
       letter-spacing: 0.5px;
-      box-shadow: 0 6px 16px rgba(229, 37, 128, 0.22);
+      box-shadow: 0 6px 18px rgba(229, 37, 128, 0.24);
       margin-bottom: 24px;
+    }
+
+    .pill-heading::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -80%;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.34), transparent);
+      transform: skewX(-22deg);
+      animation: sheenSweep 5.2s ease-in-out infinite;
     }
 
     .page-title-plain {
@@ -333,11 +728,27 @@
       gap: 18px;
     }
 
+    .grid-2 > .soft-card:nth-child(1), .grid-4 > .soft-card:nth-child(1) { --st: 1; }
+    .grid-2 > .soft-card:nth-child(2), .grid-4 > .soft-card:nth-child(2) { --st: 2; }
+    .grid-2 > .soft-card:nth-child(3), .grid-4 > .soft-card:nth-child(3) { --st: 3; }
+    .grid-2 > .soft-card:nth-child(4), .grid-4 > .soft-card:nth-child(4) { --st: 4; }
+
     .soft-card {
       background: var(--pink-card);
       border-radius: 24px;
       padding: 24px;
       box-shadow: var(--shadow-card);
+      transition: transform 0.3s var(--spring), box-shadow 0.3s var(--smooth);
+      border: 1px solid rgba(255, 224, 236, 0.8);
+    }
+
+    .soft-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(217, 28, 125, 0.14);
+    }
+
+    .soft-card:hover .stat-badge {
+      transform: translateY(-2px) scale(1.04);
     }
 
     .white-card {
@@ -346,6 +757,7 @@
       padding: 22px;
       box-shadow: 0 6px 20px rgba(217, 28, 125, 0.08);
       border: 1px solid #fbe4ee;
+      transition: box-shadow 0.25s var(--smooth);
     }
 
     .stat-label {
@@ -363,6 +775,7 @@
       font-weight: 700;
       color: #c8126c;
       margin-bottom: 10px;
+      transition: transform 0.25s var(--spring);
     }
 
     .stat-badge {
@@ -374,15 +787,18 @@
       padding: 5px 14px;
       border-radius: 999px;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      transition: transform 0.25s var(--spring);
     }
 
     /* TABLES */
     .table-card {
+      --st: 4;
       background: linear-gradient(180deg, #ffeaf5 0%, #fff7fb 100%);
       border-radius: 24px;
       padding: 22px 24px;
       box-shadow: var(--shadow-card);
       margin-top: 22px;
+      border: 1px solid rgba(255, 212, 232, 0.7);
     }
 
     .table-header {
@@ -401,12 +817,36 @@
     }
 
     .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       background: #e52580;
       color: #ffffff;
       font-size: 12px;
       font-weight: 600;
       padding: 5px 14px;
       border-radius: 999px;
+      box-shadow: 0 0 0 0 rgba(229, 37, 128, 0.45);
+      animation: liveGlow 2s ease-in-out infinite;
+    }
+
+    .live-pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffffff;
+      animation: liveDotPulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes liveGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(229, 37, 128, 0.4); }
+      50% { box-shadow: 0 0 0 7px rgba(229, 37, 128, 0); }
+    }
+
+    @keyframes liveDotPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(0.55); opacity: 0.55; }
     }
 
     .mint-pill {
@@ -416,6 +856,12 @@
       font-weight: 600;
       padding: 5px 14px;
       border-radius: 999px;
+      animation: mintPulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes mintPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.2); }
+      50% { transform: scale(1.03); box-shadow: 0 0 0 6px rgba(21, 128, 61, 0); }
     }
 
     table {
@@ -435,6 +881,44 @@
       border-bottom: 1px solid #f4cfe0;
     }
 
+    tbody tr {
+      transition: background 0.2s ease, transform 0.22s var(--spring), opacity 0.25s ease;
+    }
+
+    tbody tr.row-anim {
+      animation: rowSlideIn 0.4s var(--spring) calc(var(--ri, 0) * 0.045s) both;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 224, 239, 0.55);
+      transform: translateX(3px);
+    }
+
+    tbody tr.row-flash {
+      animation: rowFlashBounce 0.9s var(--spring) both;
+    }
+
+    tbody tr.row-exit {
+      animation: rowShrinkOut 0.32s var(--smooth) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes rowSlideIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes rowFlashBounce {
+      0% { background: #ffd1e9; transform: scale(0.96); }
+      35% { background: #fff0b8; transform: scale(1.015); }
+      100% { background: transparent; transform: scale(1); }
+    }
+
+    @keyframes rowShrinkOut {
+      0% { opacity: 1; transform: scale(1) translateX(0); }
+      100% { opacity: 0; transform: scale(0.88) translateX(22px); }
+    }
+
     tbody td {
       padding: 12px;
       border-bottom: 1px solid #f7dfea;
@@ -450,7 +934,13 @@
     .text-bold { font-weight: 700; }
 
     /* BUTTONS */
+    .btn-pink, .btn-outline, .btn-gray, .btn-sm, .icon-circle-btn {
+      transition: transform 0.25s var(--spring), box-shadow 0.25s, background 0.2s, opacity 0.2s;
+    }
+
     .btn-pink {
+      position: relative;
+      overflow: hidden;
       background: linear-gradient(90deg, #e52580 0%, #ee4599 100%);
       color: #ffffff;
       border: none;
@@ -460,18 +950,23 @@
       font-weight: 600;
       font-family: 'Poppins', sans-serif;
       cursor: pointer;
-      transition: transform 0.15s, opacity 0.2s;
+      box-shadow: 0 4px 12px rgba(229, 37, 128, 0.22);
     }
 
     .btn-pink:hover {
-      opacity: 0.92;
-      transform: translateY(-1px);
+      opacity: 0.96;
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 8px 18px rgba(229, 37, 128, 0.3);
+    }
+
+    .btn-pink:active {
+      transform: scale(0.95, 0.89);
     }
 
     .btn-outline {
       background: #ffffff;
       color: #d91c7d;
-      border: 1px solid #f4b6d4;
+      border: 1.5px solid #f4b6d4;
       border-radius: 999px;
       padding: 8px 18px;
       font-size: 13px;
@@ -482,7 +977,10 @@
 
     .btn-outline:hover {
       background: #fff2f8;
+      transform: translateY(-2px) scale(1.03);
     }
+
+    .btn-outline:active { transform: scale(0.95); }
 
     .btn-gray {
       background: #ffffff;
@@ -496,6 +994,13 @@
       cursor: pointer;
     }
 
+    .btn-gray:hover {
+      background: #fff6fa;
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    .btn-gray:active { transform: scale(0.95); }
+
     .btn-sm {
       padding: 5px 14px;
       font-size: 12px;
@@ -506,25 +1011,35 @@
       font-family: 'Poppins', sans-serif;
     }
 
-    .btn-sm-pink { background: #ec4399; color: #fff; }
-    .btn-sm-rose { background: #e877a8; color: #fff; }
-    .btn-link-pink {
+    .btn-sm:hover { transform: translateY(-2px) scale(1.06); }
+    .btn-sm:active { transform: scale(0.92); }
+
+    .btn-sm-pink { background: #ec4399; color: #fff; box-shadow: 0 3px 8px rgba(236, 67, 153, 0.25); }
+    .btn-sm-rose { background: #e877a8; color: #fff; box-shadow: 0 3px 8px rgba(232, 119, 168, 0.25); }
+
+    .btn-link-pink, .btn-link-red {
       background: none;
       border: none;
-      color: #d91c7d;
       font-weight: 600;
       font-size: 12.5px;
       cursor: pointer;
       padding: 2px 4px;
+      transition: transform 0.2s var(--spring), opacity 0.2s;
     }
-    .btn-link-red {
-      background: none;
-      border: none;
-      color: #e11d48;
-      font-weight: 600;
-      font-size: 12.5px;
-      cursor: pointer;
-      padding: 2px 4px;
+    .btn-link-pink { color: #d91c7d; }
+    .btn-link-red { color: #e11d48; }
+    .btn-link-pink:hover, .btn-link-red:hover { transform: scale(1.1); }
+
+    .btn-shake {
+      animation: cuteShake 0.4s ease-in-out;
+    }
+
+    @keyframes cuteShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-1.5deg); }
+      40% { transform: translateX(6px) rotate(1.5deg); }
+      60% { transform: translateX(-4px) rotate(-1deg); }
+      80% { transform: translateX(4px) rotate(1deg); }
     }
 
     /* FORMS */
@@ -543,7 +1058,7 @@
     .form-control {
       width: 100%;
       height: 40px;
-      border: 1px solid #f0d7e3;
+      border: 1.5px solid #f0d7e3;
       border-radius: 12px;
       background: #ffffff;
       padding: 0 14px;
@@ -551,11 +1066,13 @@
       font-family: 'Poppins', sans-serif;
       color: #2b1822;
       outline: none;
+      transition: border-color 0.2s, box-shadow 0.25s, transform 0.2s var(--spring);
     }
 
     .form-control:focus {
       border-color: #e52580;
-      box-shadow: 0 0 0 3px rgba(229, 37, 128, 0.14);
+      box-shadow: 0 0 0 3.5px rgba(229, 37, 128, 0.14);
+      transform: translateY(-1px);
     }
 
     /* KELOLA AKUN LAYOUT */
@@ -572,13 +1089,16 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
+      transition: transform 0.2s var(--spring);
     }
+    tbody tr:hover .role-badge { transform: scale(1.06); }
 
     .role-pemilik { background: #ffe4f1; color: #c8126c; }
     .role-kasir { background: var(--yellow-bg); color: var(--yellow-text); }
 
     /* KELOLA BARANG TOOLBAR */
     .search-toolbar {
+      --st: 3;
       background: var(--pink-card);
       border-radius: 18px;
       padding: 12px 16px;
@@ -592,13 +1112,19 @@
     .search-toolbar input {
       flex: 1;
       height: 40px;
-      border: none;
+      border: 1.5px solid transparent;
       border-radius: 12px;
       background: #ffffff;
       padding: 0 16px;
       font-size: 13px;
       font-family: 'Poppins', sans-serif;
       outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-toolbar input:focus {
+      border-color: #f48cc0;
+      box-shadow: 0 0 0 3px rgba(229, 37, 128, 0.12);
     }
 
     .icon-circle-btn {
@@ -606,7 +1132,7 @@
       height: 40px;
       border-radius: 50%;
       border: none;
-      background: #e56ca3;
+      background: linear-gradient(135deg, #ec7cb1, #e52580);
       color: #fff;
       font-size: 22px;
       font-weight: 600;
@@ -614,6 +1140,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 4px 12px rgba(229, 37, 128, 0.26);
+    }
+
+    .icon-circle-btn:hover {
+      transform: rotate(90deg) scale(1.1);
+    }
+
+    .icon-circle-btn:active {
+      transform: rotate(90deg) scale(0.92);
     }
 
     /* TRANSAKSI LAYOUT */
@@ -638,7 +1173,9 @@
       border-radius: 14px;
       padding: 8px 16px;
       font-size: 12px;
+      transition: transform 0.25s var(--spring);
     }
+    .trx-meta-box:hover { transform: translateY(-2px); }
 
     .trx-meta-box span {
       display: block;
@@ -685,6 +1222,7 @@
       font-size: 28px;
       font-weight: 700;
       color: #d91c7d;
+      display: inline-block;
     }
 
     .pay-change-box {
@@ -693,7 +1231,15 @@
       border-radius: 16px;
       padding: 14px 16px;
       margin: 14px 0 18px;
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s var(--spring);
     }
+
+    .pay-change-box.insufficient {
+      background: #fff1f2;
+      border-color: #fecdd3;
+    }
+    .pay-change-box.insufficient .label { color: #be123c; }
+    .pay-change-box.insufficient .amount { color: #e11d48; }
 
     .pay-change-box .label {
       font-size: 12px;
@@ -706,6 +1252,18 @@
       font-size: 24px;
       font-weight: 700;
       color: #15803d;
+      display: inline-block;
+    }
+
+    .amount-pop {
+      animation: amountJellyPop 0.42s var(--spring);
+    }
+
+    @keyframes amountJellyPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.22, 0.88); }
+      72% { transform: scale(0.95, 1.06); }
+      100% { transform: scale(1); }
     }
 
     /* MODAL OVERLAY */
@@ -713,16 +1271,29 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(255, 214, 232, 0.72);
-      backdrop-filter: blur(4px);
+      background: rgba(255, 206, 228, 0.68);
+      backdrop-filter: blur(5px);
       z-index: 1000;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      opacity: 0;
+      transition: opacity 0.26s ease;
     }
 
     .modal-overlay.open {
       display: flex;
+      opacity: 1;
+      animation: backdropFade 0.25s ease both;
+    }
+
+    .modal-overlay.closing {
+      opacity: 0;
+    }
+
+    @keyframes backdropFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
 
     .receipt-modal {
@@ -731,19 +1302,59 @@
       max-width: 410px;
       border-radius: 28px;
       padding: 28px 26px;
-      box-shadow: 0 20px 50px rgba(200, 18, 108, 0.2);
+      box-shadow: 0 24px 60px rgba(200, 18, 108, 0.24);
       text-align: center;
+      border: 2px solid #ffe4f1;
+      transform-origin: center top;
+    }
+
+    .modal-overlay.open .receipt-modal {
+      animation: modalBounceIn 0.48s var(--spring) both;
+    }
+
+    .modal-overlay.open .receipt-modal.receipt-slide {
+      animation: receiptPrintPop 0.58s var(--spring) both;
+    }
+
+    .modal-overlay.closing .receipt-modal {
+      animation: modalBounceOut 0.24s var(--smooth) forwards;
+    }
+
+    @keyframes modalBounceIn {
+      0% { opacity: 0; transform: scale(0.76) translateY(24px); }
+      65% { opacity: 1; transform: scale(1.03) translateY(-4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes receiptPrintPop {
+      0% { opacity: 0; transform: translateY(-48px) scale(0.84) rotate(-2deg); }
+      60% { opacity: 1; transform: translateY(8px) scale(1.02) rotate(0.6deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    }
+
+    @keyframes modalBounceOut {
+      from { opacity: 1; transform: scale(1); }
+      to { opacity: 0; transform: scale(0.82) translateY(16px); }
     }
 
     .receipt-badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       background: #ffeaf4;
       color: #c8126c;
       font-size: 12px;
       font-weight: 600;
-      padding: 4px 14px;
+      padding: 5px 14px;
       border-radius: 999px;
       margin-bottom: 8px;
+      animation: badgeCheer 0.65s var(--spring) 0.2s both;
+    }
+
+    @keyframes badgeCheer {
+      0% { transform: scale(0.4); opacity: 0; }
+      70% { transform: scale(1.16); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
     }
 
     .receipt-title {
@@ -762,6 +1373,7 @@
       font-size: 12.5px;
       color: #3a232e;
       margin-bottom: 18px;
+      background: #fffafd;
     }
 
     .receipt-store {
@@ -791,16 +1403,161 @@
       justify-content: center;
     }
 
-    /* PRINT */
+    /* Confirm Modal Mini Donut */
+    .confirm-donut {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 10px;
+      animation: heroDonutWiggle 1.2s ease-in-out infinite;
+    }
+
+    /* Cute Toast Notification */
+    #toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .cute-toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 2px solid #fbc4df;
+      border-radius: 999px;
+      padding: 10px 18px 10px 12px;
+      box-shadow: 0 10px 28px rgba(217, 28, 125, 0.2);
+      font-size: 13px;
+      font-weight: 600;
+      color: #4b1d35;
+      animation: toastPopIn 0.45s var(--spring) both;
+      max-width: 340px;
+    }
+
+    .cute-toast.error {
+      border-color: #fda4af;
+      color: #9f1239;
+    }
+
+    .cute-toast.leaving {
+      animation: toastPopOut 0.3s var(--smooth) forwards;
+    }
+
+    .toast-dot-donut {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      animation: spinCuteO 0.8s var(--spring) both;
+    }
+
+    @keyframes toastPopIn {
+      from { opacity: 0; transform: translateX(48px) scale(0.75); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    @keyframes toastPopOut {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to { opacity: 0; transform: translateX(40px) scale(0.8); }
+    }
+
+    /* Click Sprinkle & Confetti Particles */
+    #fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2500;
+      overflow: hidden;
+    }
+
+    .fx-particle {
+      position: fixed;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: particleBurst var(--pd, 0.75s) var(--smooth) forwards;
+    }
+
+    @keyframes particleBurst {
+      0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(0.4) rotate(0deg);
+      }
+      25% {
+        opacity: 1;
+        transform: translate3d(calc(var(--tx) * 0.45), calc(var(--ty) * 0.45), 0) scale(1.25) rotate(calc(var(--rot) * 0.4));
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--tx), calc(var(--ty) + 38px), 0) scale(0.35) rotate(var(--rot));
+      }
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: confettiFall var(--cd, 2.8s) cubic-bezier(0.25, 0.65, 0.45, 1) forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+      }
+      80% {
+        opacity: 0.95;
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--cx, 40px), 108vh, 0) rotate(var(--crot, 540deg)) scale(0.8);
+      }
+    }
+
+    /* Reduced Motion Support */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* PRINT (Fix untuk cetak struk & cetak barang) */
     @media print {
-      body * { visibility: hidden; }
-      #receipt-modal-overlay, #receipt-modal-overlay * { visibility: visible; }
-      #receipt-modal-overlay {
+      .ambient-layer, #fx-layer, #toast-container, .sidebar, .search-toolbar {
+        display: none !important;
+      }
+      body.print-receipt * { visibility: hidden; }
+      body.print-receipt #receipt-modal-overlay,
+      body.print-receipt #receipt-modal-overlay * { visibility: visible; }
+      body.print-receipt #receipt-modal-overlay {
         position: absolute;
         inset: 0;
-        background: #fff;
+        background: #fff !important;
+        display: flex !important;
       }
-      .receipt-actions { display: none; }
+      body.print-receipt .receipt-actions { display: none !important; }
+
+      body.print-barang * { visibility: hidden; }
+      body.print-barang #page-barang .table-card,
+      body.print-barang #page-barang .table-card *,
+      body.print-barang #page-barang .page-title-plain { visibility: visible; }
+      body.print-barang #page-barang .table-card {
+        position: absolute;
+        top: 60px;
+        left: 0;
+        right: 0;
+        box-shadow: none;
+        border: 1px solid #f4cfe0;
+      }
+      body.print-barang #page-barang th:last-child,
+      body.print-barang #page-barang td:last-child { display: none !important; }
     }
 
     @media (max-width: 1024px) {
@@ -832,20 +1589,33 @@
 </head>
 <body>
 
+  <!-- LAYER PARTIKEL & CONFETTI -->
+  <div id="fx-layer" aria-hidden="true"></div>
+  <div id="toast-container" aria-live="polite"></div>
+
   <!-- HALAMAN LOGIN (Surface Pro 8 - 1) -->
   <section id="login-view" class="gingham-bg">
+    <div id="login-ambient" class="ambient-layer" aria-hidden="true"></div>
+
     <div class="login-card">
       <h1 class="login-title">SISTEM D'TOP</h1>
-      <svg class="login-donut" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <ellipse cx="60" cy="108" rx="28" ry="4" fill="#ff9ac8" opacity="0.5"/>
-        <path d="M24 54C24 34 40 19 60 19C80 19 96 34 96 54C96 74 80 89 60 89C40 89 24 74 24 54Z" fill="#f5b357" stroke="#4a2218" stroke-width="4"/>
-        <path d="M27 52C27 34 41 21 60 21C79 21 93 34 93 52C93 61 88 64 85 62C81 59 79 68 74 68C69 68 68 61 63 63C59 65 56 76 50 76C44 76 44 65 39 64C34 63 27 61 27 52Z" fill="#ff5ca8" stroke="#4a2218" stroke-width="3.5" stroke-linejoin="round"/>
-        <ellipse cx="60" cy="48" rx="14" ry="10" fill="#ffffff" stroke="#4a2218" stroke-width="3.5"/>
-        <rect x="38" y="34" width="8" height="3.5" rx="1.75" transform="rotate(-25 38 34)" fill="#ffffff"/>
-        <rect x="74" y="31" width="8" height="3.5" rx="1.75" transform="rotate(20 74 31)" fill="#ffe45e"/>
-        <rect x="79" y="50" width="7" height="3.5" rx="1.75" transform="rotate(-40 79 50)" fill="#7cf2ff"/>
-        <circle cx="34" cy="70" r="3" fill="#ff5ca8" stroke="#4a2218" stroke-width="2"/>
-      </svg>
+
+      <div class="login-donut-wrap" id="login-donut-wrap" title="Klik donatnya!">
+        <span class="login-sparkle s1">✦</span>
+        <span class="login-sparkle s2">♥</span>
+        <span class="login-sparkle s3">✦</span>
+        <svg class="login-donut" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="108" rx="28" ry="4" fill="#ff9ac8" opacity="0.5"/>
+          <path d="M24 54C24 34 40 19 60 19C80 19 96 34 96 54C96 74 80 89 60 89C40 89 24 74 24 54Z" fill="#f5b357" stroke="#4a2218" stroke-width="4"/>
+          <path d="M27 52C27 34 41 21 60 21C79 21 93 34 93 52C93 61 88 64 85 62C81 59 79 68 74 68C69 68 68 61 63 63C59 65 56 76 50 76C44 76 44 65 39 64C34 63 27 61 27 52Z" fill="#ff5ca8" stroke="#4a2218" stroke-width="3.5" stroke-linejoin="round"/>
+          <ellipse cx="60" cy="48" rx="14" ry="10" fill="#ffffff" stroke="#4a2218" stroke-width="3.5"/>
+          <rect x="38" y="34" width="8" height="3.5" rx="1.75" transform="rotate(-25 38 34)" fill="#ffffff"/>
+          <rect x="74" y="31" width="8" height="3.5" rx="1.75" transform="rotate(20 74 31)" fill="#ffe45e"/>
+          <rect x="79" y="50" width="7" height="3.5" rx="1.75" transform="rotate(-40 79 50)" fill="#7cf2ff"/>
+          <circle cx="34" cy="70" r="3" fill="#ff5ca8" stroke="#4a2218" stroke-width="2"/>
+        </svg>
+      </div>
+
       <form id="login-form">
         <div class="login-group">
           <label for="login-username">Username</label>
@@ -863,48 +1633,67 @@
 
   <!-- APLIKASI UTAMA (DASHBOARD, KELOLA AKUN, KELOLA BARANG, TRANSAKSI) -->
   <div id="app-view">
+    <div id="app-ambient" class="ambient-layer" aria-hidden="true"></div>
+
     <div class="app-layout">
       <!-- SIDEBAR KONSISTEN -->
       <aside class="sidebar gingham-sidebar">
         <div class="brand-logo" onclick="navigate('dashboard')">
           <div class="brand-wordmark">
-            <span class="pink">D</span><span class="yellow-o"></span><span class="pink">NAT</span><span class="brown-o"></span><span class="pink">P</span>
+            <span class="pink b-char" style="--ci:0">D</span><span class="yellow-o b-char" style="--ci:1"></span><span class="pink b-char" style="--ci:2">N</span><span class="pink b-char" style="--ci:3">A</span><span class="pink b-char" style="--ci:4">T</span><span class="brown-o b-char" style="--ci:5"></span><span class="pink b-char" style="--ci:6">P</span>
           </div>
           <div class="brand-underline"></div>
         </div>
 
         <nav class="nav-menu">
-          <button class="nav-btn active" data-page="dashboard" onclick="navigate('dashboard')">DASHBOARD</button>
-          <button class="nav-btn" data-page="akun" onclick="navigate('akun')">KELOLA AKUN</button>
-          <button class="nav-btn" data-page="barang" onclick="navigate('barang')">KELOLA BARANG</button>
-          <button class="nav-btn" data-page="transaksi" onclick="navigate('transaksi')">TRANSAKSI</button>
+          <button class="nav-btn active" style="--ni:1" data-page="dashboard" onclick="navigate('dashboard', event)">DASHBOARD</button>
+          <button class="nav-btn" style="--ni:2" data-page="akun" onclick="navigate('akun', event)">KELOLA AKUN</button>
+          <button class="nav-btn" style="--ni:3" data-page="barang" onclick="navigate('barang', event)">KELOLA BARANG</button>
+          <button class="nav-btn" style="--ni:4" data-page="transaksi" onclick="navigate('transaksi', event)">TRANSAKSI</button>
         </nav>
 
-        <!-- Ilustrasi Tumpukan Donat Kawaii -->
-        <svg class="sidebar-donut" viewBox="0 0 220 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Ilustrasi Tumpukan Donat Kawaii (Interaktif & Hidup!) -->
+        <svg class="sidebar-donut" id="sidebar-donut" viewBox="0 0 220 230" fill="none" xmlns="http://www.w3.org/2000/svg" title="Klik aku!">
           <!-- Speech bubble kiri -->
-          <circle cx="32" cy="64" r="18" fill="#ffffff" stroke="#6c3b2a" stroke-width="2.5"/>
-          <text x="23" y="71" font-family="Fredoka, sans-serif" font-weight="700" font-size="20" fill="#e0227e">!!!</text>
+          <g class="bubble-excl">
+            <circle cx="32" cy="64" r="18" fill="#ffffff" stroke="#6c3b2a" stroke-width="2.5"/>
+            <text x="23" y="71" font-family="Fredoka, sans-serif" font-weight="700" font-size="20" fill="#e0227e">!!!</text>
+          </g>
           <!-- Speech bubble kanan -->
-          <circle cx="190" cy="128" r="17" fill="#ffffff" stroke="#6c3b2a" stroke-width="2.5"/>
-          <path d="M190 135c-5-4-8-6.5-8-10 0-2.5 2-4.5 4.2-4.5 1.5 0 2.9.8 3.8 2 .9-1.2 2.3-2 3.8-2 2.2 0 4.2 2 4.2 4.5 0 3.5-3 6-8 10z" fill="#ff4fa3"/>
+          <g class="bubble-heart">
+            <circle cx="190" cy="128" r="17" fill="#ffffff" stroke="#6c3b2a" stroke-width="2.5"/>
+            <path class="heart-shape" d="M190 135c-5-4-8-6.5-8-10 0-2.5 2-4.5 4.2-4.5 1.5 0 2.9.8 3.8 2 .9-1.2 2.3-2 3.8-2 2.2 0 4.2 2 4.2 4.5 0 3.5-3 6-8 10z" fill="#ff4fa3"/>
+          </g>
           <!-- Donat bawah (Vanila) -->
-          <ellipse cx="110" cy="182" rx="52" ry="30" fill="#f7c08a" stroke="#4a2218" stroke-width="3.5"/>
-          <path d="M62 174C62 156 83 144 110 144C137 144 158 156 158 174C158 184 148 190 138 187C130 185 126 193 118 191C110 189 102 195 94 190C84 185 62 187 62 174Z" fill="#fffdf9" stroke="#4a2218" stroke-width="3"/>
-          <circle cx="92" cy="176" r="3" fill="#4a2218"/><circle cx="128" cy="176" r="3" fill="#4a2218"/>
-          <path d="M104 180c2 3 4 3 6 0 2 3 4 3 6 0" stroke="#4a2218" stroke-width="2.5" stroke-linecap="round"/>
+          <g class="donut-bottom">
+            <ellipse cx="110" cy="182" rx="52" ry="30" fill="#f7c08a" stroke="#4a2218" stroke-width="3.5"/>
+            <path d="M62 174C62 156 83 144 110 144C137 144 158 156 158 174C158 184 148 190 138 187C130 185 126 193 118 191C110 189 102 195 94 190C84 185 62 187 62 174Z" fill="#fffdf9" stroke="#4a2218" stroke-width="3"/>
+            <ellipse class="kawaii-blush" cx="82" cy="181" rx="5" ry="3" fill="#ff9cc7"/>
+            <ellipse class="kawaii-blush" cx="138" cy="181" rx="5" ry="3" fill="#ff9cc7"/>
+            <circle class="kawaii-eye" cx="92" cy="176" r="3" fill="#4a2218"/>
+            <circle class="kawaii-eye" cx="128" cy="176" r="3" fill="#4a2218"/>
+            <path d="M104 180c2 3 4 3 6 0 2 3 4 3 6 0" stroke="#4a2218" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
           <!-- Donat tengah (Cokelat) -->
-          <ellipse cx="110" cy="128" rx="52" ry="30" fill="#f5b357" stroke="#4a2218" stroke-width="3.5"/>
-          <path d="M62 120C62 102 83 90 110 90C137 90 158 102 158 120C158 130 148 136 138 133C130 131 126 139 118 137C110 135 102 141 94 136C84 131 62 133 62 120Z" fill="#8b4f3a" stroke="#4a2218" stroke-width="3"/>
-          <path d="M89 124c3-4 7-4 10 0M121 124c3-4 7-4 10 0" stroke="#4a2218" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M105 130c0 5 10 5 10 0" fill="#ff5ca8" stroke="#4a2218" stroke-width="2"/>
+          <g class="donut-middle">
+            <ellipse cx="110" cy="128" rx="52" ry="30" fill="#f5b357" stroke="#4a2218" stroke-width="3.5"/>
+            <path d="M62 120C62 102 83 90 110 90C137 90 158 102 158 120C158 130 148 136 138 133C130 131 126 139 118 137C110 135 102 141 94 136C84 131 62 133 62 120Z" fill="#8b4f3a" stroke="#4a2218" stroke-width="3"/>
+            <ellipse class="kawaii-blush" cx="80" cy="130" rx="5" ry="3" fill="#ff8ec2"/>
+            <ellipse class="kawaii-blush" cx="140" cy="130" rx="5" ry="3" fill="#ff8ec2"/>
+            <path d="M89 124c3-4 7-4 10 0M121 124c3-4 7-4 10 0" stroke="#4a2218" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M105 130c0 5 10 5 10 0" fill="#ff5ca8" stroke="#4a2218" stroke-width="2"/>
+          </g>
           <!-- Donat atas (Strawberry) -->
-          <ellipse cx="110" cy="72" rx="54" ry="32" fill="#f5b357" stroke="#4a2218" stroke-width="3.5"/>
-          <path d="M60 66C60 47 82 34 110 34C138 34 160 47 160 66C160 76 149 82 138 80C129 78 125 86 116 83C107 80 100 88 91 82C80 76 60 78 60 66Z" fill="#ff3c91" stroke="#4a2218" stroke-width="3"/>
-          <ellipse cx="110" cy="60" rx="18" ry="11" fill="#ffffff" stroke="#4a2218" stroke-width="3"/>
-          <path d="M84 68c2 2 5 2 7 0" stroke="#4a2218" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M128 65l6 3-6 3" stroke="#4a2218" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M104 78h12c0 5-3 8-6 8s-6-3-6-8z" fill="#ff8ec2" stroke="#4a2218" stroke-width="2"/>
+          <g class="donut-top">
+            <ellipse cx="110" cy="72" rx="54" ry="32" fill="#f5b357" stroke="#4a2218" stroke-width="3.5"/>
+            <path d="M60 66C60 47 82 34 110 34C138 34 160 47 160 66C160 76 149 82 138 80C129 78 125 86 116 83C107 80 100 88 91 82C80 76 60 78 60 66Z" fill="#ff3c91" stroke="#4a2218" stroke-width="3"/>
+            <ellipse cx="110" cy="60" rx="18" ry="11" fill="#ffffff" stroke="#4a2218" stroke-width="3"/>
+            <ellipse class="kawaii-blush" cx="76" cy="74" rx="5" ry="3" fill="#ffc4df"/>
+            <ellipse class="kawaii-blush" cx="144" cy="74" rx="5" ry="3" fill="#ffc4df"/>
+            <path d="M84 68c2 2 5 2 7 0" stroke="#4a2218" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M128 65l6 3-6 3" stroke="#4a2218" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M104 78h12c0 5-3 8-6 8s-6-3-6-8z" fill="#ff8ec2" stroke="#4a2218" stroke-width="2"/>
+          </g>
         </svg>
       </aside>
 
@@ -963,7 +1752,7 @@
           <div class="pill-heading">KELOLA AKUN PENGGUNA</div>
 
           <div class="akun-grid">
-            <div class="soft-card">
+            <div class="soft-card" style="--st:1">
               <h3 style="margin-bottom: 16px; font-size: 16px;">Form Data Pengguna</h3>
               <form id="akun-form">
                 <div class="form-group">
@@ -997,7 +1786,7 @@
               </form>
             </div>
 
-            <div class="table-card" style="margin-top:0;">
+            <div class="table-card" style="margin-top:0; --st:2;">
               <div class="table-header">
                 <h3>Daftar Akun Terdaftar</h3>
                 <span class="mint-pill">Data Akun Terbaru</span>
@@ -1042,9 +1831,9 @@
           </div>
 
           <div class="search-toolbar">
-            <input type="text" id="barang-search" placeholder="Cari barang berdasarkan nama atau kode..." oninput="renderBarang()" />
+            <input type="text" id="barang-search" placeholder="Cari barang berdasarkan nama atau kode..." oninput="renderBarang(false)" />
             <button class="icon-circle-btn" title="Tambah Barang" onclick="openBarangModal()">+</button>
-            <button class="btn-pink" onclick="window.print()">Print</button>
+            <button class="btn-pink" onclick="printBarang()">Print</button>
           </div>
 
           <div class="table-card">
@@ -1088,7 +1877,7 @@
 
           <div class="trx-grid">
             <div>
-              <div class="soft-card" style="margin-bottom:20px;">
+              <div class="soft-card" style="margin-bottom:20px; --st:1;">
                 <h3 style="font-size:16px; margin-bottom:14px;">Tambah Item Belanja</h3>
                 <div class="add-item-row">
                   <div>
@@ -1107,11 +1896,11 @@
                     <label style="font-size:12px; display:block; margin-bottom:4px;">Qty</label>
                     <input type="number" id="trx-qty" class="form-control" min="1" value="1" />
                   </div>
-                  <button type="button" class="btn-pink" style="height:40px;" onclick="addToCart()">+ Tambah</button>
+                  <button type="button" class="btn-pink" id="btn-add-cart" style="height:40px;" onclick="addToCart(event)">+ Tambah</button>
                 </div>
               </div>
 
-              <div class="white-card">
+              <div class="white-card" style="--st:2;">
                 <h3 style="font-size:16px; margin-bottom:14px;">Keranjang Belanja Pembeli</h3>
                 <table>
                   <thead>
@@ -1129,7 +1918,7 @@
               </div>
             </div>
 
-            <div class="soft-card">
+            <div class="soft-card" style="--st:3;">
               <h3 style="font-size:17px; margin-bottom:16px;">Pembayaran</h3>
               <div class="pay-total-box">
                 <div class="label">TOTAL BELANJA (TOTAL_BELANJA)</div>
@@ -1138,15 +1927,15 @@
 
               <div class="form-group">
                 <label>Uang Bayar (uang_bayar)</label>
-                <input type="number" id="pay-bayar" class="form-control" value="50000" min="0" step="500" oninput="updatePaymentSummary()" style="font-weight:700; font-size:16px; height:46px;" />
+                <input type="number" id="pay-bayar" class="form-control" value="50000" min="0" step="500" oninput="updatePaymentSummary(true)" style="font-weight:700; font-size:16px; height:46px;" />
               </div>
 
-              <div class="pay-change-box">
+              <div class="pay-change-box" id="pay-change-box">
                 <div class="label">Uang Kembalian (uang_kembalian)</div>
                 <div class="amount" id="pay-kembali">Rp 0</div>
               </div>
 
-              <button class="btn-pink" style="width:100%; padding:12px; margin-bottom:10px;" onclick="saveAndShowReceipt()">Simpan & Cetak Struk</button>
+              <button class="btn-pink" id="btn-simpan-struk" style="width:100%; padding:12px; margin-bottom:10px;" onclick="saveAndShowReceipt(event)">Simpan & Cetak Struk</button>
               <button class="btn-gray" style="width:100%; padding:10px;" onclick="resetTransaction()">Reset Transaksi</button>
             </div>
           </div>
@@ -1158,8 +1947,8 @@
 
   <!-- MODAL STRUK PEMBAYARAN (Frame 8) -->
   <div id="receipt-modal-overlay" class="modal-overlay">
-    <div class="receipt-modal">
-      <div class="receipt-badge">Transaksi Berhasil</div>
+    <div class="receipt-modal receipt-slide">
+      <div class="receipt-badge">✨ Transaksi Berhasil</div>
       <div class="receipt-title">STRUK PEMBAYARAN</div>
 
       <div class="receipt-box">
@@ -1184,7 +1973,7 @@
       </div>
 
       <div class="receipt-actions">
-        <button class="btn-pink" onclick="window.print()">Cetak Struk (Print)</button>
+        <button class="btn-pink" onclick="printReceipt()">Cetak Struk (Print)</button>
         <button class="btn-outline" onclick="closeReceiptModal()">Tutup</button>
       </div>
     </div>
@@ -1219,9 +2008,34 @@
     </div>
   </div>
 
+  <!-- MODAL KONFIRMASI HAPUS (Kawaii!) -->
+  <div id="confirm-modal-overlay" class="modal-overlay">
+    <div class="receipt-modal" style="max-width:350px;">
+      <svg class="confirm-donut" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 58C24 38 40 23 60 23C80 23 96 38 96 58C96 78 80 93 60 93C40 93 24 78 24 58Z" fill="#f5b357" stroke="#4a2218" stroke-width="4"/>
+        <path d="M27 56C27 38 41 25 60 25C79 25 93 38 93 56C93 65 88 68 85 66C81 63 79 72 74 72C69 72 68 65 63 67C59 69 56 80 50 80C44 80 44 69 39 68C34 67 27 65 27 56Z" fill="#ff66b0" stroke="#4a2218" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="48" cy="52" r="4" fill="#4a2218"/>
+        <circle cx="72" cy="52" r="4" fill="#4a2218"/>
+        <ellipse cx="38" cy="59" rx="5" ry="3" fill="#ffbddb"/>
+        <ellipse cx="82" cy="59" rx="5" ry="3" fill="#ffbddb"/>
+        <path d="M53 63c3-4 11-4 14 0" stroke="#4a2218" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <h3 class="font-display" style="color:#d91c7d; font-size:21px; margin-bottom:6px;">Yakin Mau Hapus?</h3>
+      <p id="confirm-modal-text" style="font-size:13px; color:#7a5c6b; margin-bottom:20px;">Data yang dihapus tidak bisa dikembalikan ya.</p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button class="btn-gray" onclick="closeConfirmModal()">Batal</button>
+        <button class="btn-pink" id="confirm-yes-btn">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // DATA AWAL SESUAI DESAIN
     let currentKasir = 'Kasir';
+    let basePenjualan = 1450000;
+    let baseTrxCount = 28;
+    let trxSeq = 4;
+    let completedSalePendingReset = false;
 
     let akunList = [
       { id: 'USR-001', nama: 'Pemilik', username: 'pemilik', role: 'Pemilik' },
@@ -1252,58 +2066,364 @@
 
     let editingAkunIndex = -1;
     let editingBarangIndex = -1;
+    let flashAkunId = null;
+    let flashBarangKode = null;
+    let flashCartKode = null;
+    let confirmCallback = null;
+    let lastTotalValue = -1;
+    let lastKembaliValue = -1;
+
+    const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
 
     function rupiah(num) {
       return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
     }
 
-    // LOGIN
-    document.getElementById('login-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const user = document.getElementById('login-username').value.trim();
-      currentKasir = user ? user : 'Kasir';
-      document.getElementById('login-view').style.display = 'none';
-      document.getElementById('app-view').style.display = 'block';
-      initAll();
+    // ====================================================
+    // ANIMASI KAWAII: FLOATING AMBIENT, SPRINKLES, CONFETTI
+    // ====================================================
+    function buildAmbientDecor(containerId, count, isLogin) {
+      const wrap = document.getElementById(containerId);
+      if (!wrap || wrap.children.length > 0) return;
+
+      const colors = ['#ff6fb5', '#ffe156', '#8be4ff', '#d6b4ff', '#ffa4c8', '#7ce6b3'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        const kind = i % (isLogin ? 5 : 4);
+        const left = (Math.random() * 94 + 3).toFixed(1);
+        const top = (Math.random() * 90 + 4).toFixed(1);
+        const dur = (Math.random() * 5 + (isLogin ? 5.5 : 8)).toFixed(1) + 's';
+        const delay = (-Math.random() * 6).toFixed(1) + 's';
+        const color = colors[i % colors.length];
+
+        el.className = 'float-deco';
+        el.style.left = left + '%';
+        el.style.top = top + '%';
+        el.style.setProperty('--dur', dur);
+        el.style.setProperty('--delay', delay);
+        el.style.setProperty('--dx', (Math.random() * 24 - 12).toFixed(0) + 'px');
+        el.style.setProperty('--dy', (-Math.random() * 24 - 8).toFixed(0) + 'px');
+        el.style.setProperty('--dy2', (Math.random() * 18 + 6).toFixed(0) + 'px');
+        el.style.setProperty('--r1', (Math.random() * 40 - 20).toFixed(0) + 'deg');
+        el.style.setProperty('--r2', (Math.random() * 40 - 5).toFixed(0) + 'deg');
+        el.style.setProperty('--r3', (Math.random() * 60 - 30).toFixed(0) + 'deg');
+
+        if (kind === 0 && isLogin) {
+          // Mini pastel SVG donut!
+          const sz = Math.floor(Math.random() * 18 + 26);
+          el.innerHTML = `<svg width="${sz}" height="${sz}" viewBox="0 0 60 60" fill="none">
+            <circle cx="30" cy="30" r="22" fill="#f5b357" stroke="#ffffff" stroke-width="2.5"/>
+            <circle cx="30" cy="30" r="19" fill="${color}" opacity="0.88"/>
+            <circle cx="30" cy="30" r="7.5" fill="#fff6fa" stroke="#ffffff" stroke-width="2"/>
+            <rect x="20" y="15" width="5" height="2.4" rx="1.2" transform="rotate(-20 20 15)" fill="#fff"/>
+            <rect x="37" y="17" width="5" height="2.4" rx="1.2" transform="rotate(30 37 17)" fill="#ffe45e"/>
+            <rect x="39" y="38" width="5" height="2.4" rx="1.2" transform="rotate(-25 39 38)" fill="#fff"/>
+          </svg>`;
+          el.style.opacity = '0.52';
+        } else if (kind === 1) {
+          // Pastel heart
+          el.textContent = '♥';
+          el.style.color = color;
+          el.style.fontSize = (isLogin ? Math.random() * 10 + 13 : Math.random() * 7 + 10).toFixed(0) + 'px';
+          el.style.opacity = isLogin ? '0.58' : '0.26';
+        } else if (kind === 2) {
+          // Sparkle star
+          el.textContent = '✦';
+          el.style.color = i % 2 === 0 ? '#f8d048' : '#ff7bbf';
+          el.style.fontSize = (isLogin ? Math.random() * 10 + 12 : Math.random() * 6 + 9).toFixed(0) + 'px';
+          el.style.opacity = isLogin ? '0.68' : '0.28';
+        } else {
+          // Sprinkle pill
+          el.classList.add('float-sprinkle');
+          el.style.width = (isLogin ? 14 : 10) + 'px';
+          el.style.height = (isLogin ? 6 : 4.5) + 'px';
+          el.style.background = color;
+          el.style.opacity = isLogin ? '0.55' : '0.22';
+        }
+        wrap.appendChild(el);
+      }
+    }
+
+    function spawnSprinkleBurst(x, y, count = 11) {
+      if (prefersReduced()) return;
+      const fx = document.getElementById('fx-layer');
+      const colors = ['#ff4fa3', '#ffe156', '#7ce6b3', '#8be4ff', '#d6b4ff', '#ff9ec9'];
+      const glyphs = ['♥', '✦', '•'];
+
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('span');
+        p.className = 'fx-particle';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const dist = 42 + Math.random() * 66;
+        const tx = Math.cos(angle) * dist;
+        const ty = Math.sin(angle) * dist - 22;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+
+        p.style.left = x + 'px';
+        p.style.top = y + 'px';
+        p.style.setProperty('--tx', tx.toFixed(1) + 'px');
+        p.style.setProperty('--ty', ty.toFixed(1) + 'px');
+        p.style.setProperty('--rot', (Math.random() * 320 - 160).toFixed(0) + 'deg');
+        p.style.setProperty('--pd', (0.58 + Math.random() * 0.3).toFixed(2) + 's');
+
+        if (i % 3 === 0) {
+          p.style.width = '10px';
+          p.style.height = '4.5px';
+          p.style.borderRadius = '999px';
+          p.style.background = color;
+        } else {
+          p.textContent = glyphs[i % glyphs.length];
+          p.style.color = color;
+          p.style.fontSize = (11 + Math.random() * 8).toFixed(0) + 'px';
+          p.style.lineHeight = '1';
+        }
+        fx.appendChild(p);
+        setTimeout(() => p.remove(), 950);
+      }
+    }
+
+    function launchConfettiShower(count = 46) {
+      if (prefersReduced()) return;
+      const fx = document.getElementById('fx-layer');
+      const colors = ['#ff4fa3', '#ffb7db', '#ffe156', '#7ce6b3', '#8be4ff', '#d6b4ff', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        const c = document.createElement('span');
+        c.className = 'confetti-piece';
+        const left = Math.random() * 98;
+        const color = colors[i % colors.length];
+        c.style.left = left + 'vw';
+        c.style.setProperty('--cd', (2.1 + Math.random() * 1.6).toFixed(2) + 's');
+        c.style.setProperty('--cx', (Math.random() * 140 - 70).toFixed(0) + 'px');
+        c.style.setProperty('--crot', (Math.random() * 720 - 360).toFixed(0) + 'deg');
+        c.style.animationDelay = (Math.random() * 0.45).toFixed(2) + 's';
+
+        if (i % 4 === 0) {
+          c.textContent = '♥';
+          c.style.color = color === '#ffffff' ? '#ff5ca8' : color;
+          c.style.fontSize = (13 + Math.random() * 9).toFixed(0) + 'px';
+        } else if (i % 4 === 1) {
+          c.textContent = '✦';
+          c.style.color = color === '#ffffff' ? '#f8d048' : color;
+          c.style.fontSize = (12 + Math.random() * 8).toFixed(0) + 'px';
+        } else {
+          c.style.width = (8 + Math.random() * 6).toFixed(0) + 'px';
+          c.style.height = (5 + Math.random() * 4).toFixed(0) + 'px';
+          c.style.borderRadius = '999px';
+          c.style.background = color;
+          c.style.boxShadow = '0 1px 3px rgba(0,0,0,0.08)';
+        }
+        fx.appendChild(c);
+        setTimeout(() => c.remove(), 4400);
+      }
+    }
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toast-container');
+      const t = document.createElement('div');
+      t.className = 'cute-toast' + (isError ? ' error' : '');
+      t.innerHTML = `
+        <svg class="toast-dot-donut" viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="20" r="16" fill="#f5b357" stroke="#4a2218" stroke-width="2.5"/>
+          <circle cx="20" cy="20" r="13.5" fill="${isError ? '#fb7185' : '#ff5ca8'}"/>
+          <circle cx="20" cy="20" r="5" fill="#fff" stroke="#4a2218" stroke-width="2"/>
+          <rect x="12" y="10" width="4" height="2" rx="1" transform="rotate(-20 12 10)" fill="#fff"/>
+          <rect x="25" y="12" width="4" height="2" rx="1" transform="rotate(28 25 12)" fill="#ffe45e"/>
+        </svg>
+        <span>${escapeHtml(msg)}</span>
+      `;
+      box.appendChild(t);
+      setTimeout(() => {
+        t.classList.add('leaving');
+        setTimeout(() => t.remove(), 320);
+      }, 2600);
+    }
+
+    function triggerPop(el) {
+      if (!el || prefersReduced()) return;
+      el.classList.remove('amount-pop');
+      void el.offsetWidth;
+      el.classList.add('amount-pop');
+    }
+
+    function triggerShake(el) {
+      if (!el || prefersReduced()) return;
+      el.classList.remove('btn-shake');
+      void el.offsetWidth;
+      el.classList.add('btn-shake');
+    }
+
+    function animateCount(el, target, formatter, duration = 620) {
+      if (!el) return;
+      if (prefersReduced()) {
+        el.textContent = formatter(target);
+        return;
+      }
+      const startTime = performance.now();
+      function step(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(target * eased);
+        el.textContent = formatter(current);
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = formatter(target);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    // Confirm Modal Kawaii
+    function openConfirmModal(text, onYes) {
+      document.getElementById('confirm-modal-text').textContent = text;
+      confirmCallback = onYes;
+      const overlay = document.getElementById('confirm-modal-overlay');
+      overlay.classList.remove('closing');
+      overlay.classList.add('open');
+    }
+
+    function closeConfirmModal() {
+      const overlay = document.getElementById('confirm-modal-overlay');
+      overlay.classList.add('closing');
+      setTimeout(() => {
+        overlay.classList.remove('open', 'closing');
+        confirmCallback = null;
+      }, 220);
+    }
+
+    document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+      const cb = confirmCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
     });
 
-    function navigate(page) {
+    function closeModalAnimated(id, afterCb) {
+      const overlay = document.getElementById(id);
+      overlay.classList.add('closing');
+      setTimeout(() => {
+        overlay.classList.remove('open', 'closing');
+        if (afterCb) afterCb();
+      }, 220);
+    }
+
+    // Interaksi Donut Login (Intip saat ketik & spin saat diklik!)
+    const loginDonutWrap = document.getElementById('login-donut-wrap');
+    const loginUserInput = document.getElementById('login-username');
+    const loginPassInput = document.getElementById('login-password');
+
+    loginUserInput.addEventListener('focus', () => loginDonutWrap.classList.add('peek-left'));
+    loginUserInput.addEventListener('blur', () => loginDonutWrap.classList.remove('peek-left'));
+    loginPassInput.addEventListener('focus', () => loginDonutWrap.classList.add('peek-right'));
+    loginPassInput.addEventListener('blur', () => loginDonutWrap.classList.remove('peek-right'));
+
+    loginDonutWrap.addEventListener('click', (e) => {
+      loginDonutWrap.classList.remove('spin-happy');
+      void loginDonutWrap.offsetWidth;
+      loginDonutWrap.classList.add('spin-happy');
+      spawnSprinkleBurst(e.clientX, e.clientY, 14);
+      setTimeout(() => loginDonutWrap.classList.remove('spin-happy'), 580);
+    });
+
+    // Interaksi Maskot Donat Sidebar
+    const sidebarDonut = document.getElementById('sidebar-donut');
+    sidebarDonut.addEventListener('click', (e) => {
+      sidebarDonut.classList.remove('donut-jiggle');
+      void sidebarDonut.offsetWidth;
+      sidebarDonut.classList.add('donut-jiggle');
+      const rect = sidebarDonut.getBoundingClientRect();
+      spawnSprinkleBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.35, 16);
+      setTimeout(() => sidebarDonut.classList.remove('donut-jiggle'), 680);
+    });
+
+    // Inisialisasi Partikel Ambient Login
+    buildAmbientDecor('login-ambient', 22, true);
+
+    // ====================================================
+    // LOGIN
+    // ====================================================
+    document.getElementById('login-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const user = loginUserInput.value.trim();
+      currentKasir = user ? user : 'Kasir';
+
+      const btnRect = e.submitter ? e.submitter.getBoundingClientRect() : loginDonutWrap.getBoundingClientRect();
+      spawnSprinkleBurst(btnRect.left + btnRect.width / 2, btnRect.top + btnRect.height / 2, 18);
+      loginDonutWrap.classList.add('spin-happy');
+
+      const loginView = document.getElementById('login-view');
+      loginView.classList.add('login-exiting');
+
+      setTimeout(() => {
+        loginView.style.display = 'none';
+        const appView = document.getElementById('app-view');
+        appView.style.display = 'block';
+        appView.classList.add('app-entering');
+        buildAmbientDecor('app-ambient', 16, false);
+        initAll();
+        showToast(`Selamat datang, ${currentKasir}!`);
+      }, 420);
+    });
+
+    function navigate(page, ev) {
+      if (ev && ev.clientX) {
+        spawnSprinkleBurst(ev.clientX, ev.clientY, 8);
+      }
       document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
-      document.getElementById('page-' + page).classList.add('active');
+      const target = document.getElementById('page-' + page);
+      void target.offsetWidth;
+      target.classList.add('active');
+
       document.querySelectorAll('.nav-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.page === page);
       });
-      if (page === 'dashboard') renderDashboard();
+
+      if (page === 'dashboard') renderDashboard(true);
       if (page === 'akun') renderAkun();
-      if (page === 'barang') renderBarang();
+      if (page === 'barang') renderBarang(true);
       if (page === 'transaksi') renderTransaksi();
     }
 
     function initAll() {
       resetAkunForm();
-      renderDashboard();
+      renderDashboard(true);
       renderAkun();
-      renderBarang();
+      renderBarang(false);
       renderTransaksi();
     }
 
     // DASHBOARD
-    function renderDashboard() {
+    function renderDashboard(doCountUp = false) {
       const pemilikCount = akunList.filter(a => a.role === 'Pemilik').length;
       const kasirCount = akunList.filter(a => a.role === 'Kasir').length;
       const totalStok = barangList.reduce((acc, b) => acc + b.stok, 0);
 
-      document.getElementById('dash-total-varian').textContent = barangList.length + ' Varian';
-      document.getElementById('dash-total-stok').textContent = totalStok + ' Pcs';
-      document.getElementById('dash-total-akun').textContent = akunList.length + ' Akun';
+      if (doCountUp) {
+        animateCount(document.getElementById('dash-total-penjualan'), basePenjualan, v => rupiah(v), 700);
+        animateCount(document.getElementById('dash-total-varian'), barangList.length, v => v + ' Varian', 500);
+        animateCount(document.getElementById('dash-total-stok'), totalStok, v => v + ' Pcs', 620);
+        animateCount(document.getElementById('dash-total-akun'), akunList.length, v => v + ' Akun', 450);
+      } else {
+        document.getElementById('dash-total-penjualan').textContent = rupiah(basePenjualan);
+        document.getElementById('dash-total-varian').textContent = barangList.length + ' Varian';
+        document.getElementById('dash-total-stok').textContent = totalStok + ' Pcs';
+        document.getElementById('dash-total-akun').textContent = akunList.length + ' Akun';
+      }
+
+      document.getElementById('dash-total-trx').textContent = baseTrxCount + ' Transaksi Selesai';
       document.getElementById('dash-akun-detail').textContent = `${pemilikCount} Pemilik • ${kasirCount} Kasir`;
 
       const tbody = document.getElementById('dash-trx-tbody');
-      tbody.innerHTML = trxHistory.map(t => `
-        <tr>
-          <td class="code-pink">${t.no}</td>
-          <td>${t.tanggal}</td>
-          <td>${t.kasir}</td>
+      tbody.innerHTML = trxHistory.map((t, i) => `
+        <tr class="row-anim" style="--ri:${i}">
+          <td class="code-pink">${escapeHtml(t.no)}</td>
+          <td>${escapeHtml(t.tanggal)}</td>
+          <td>${escapeHtml(t.kasir)}</td>
           <td class="text-bold">${rupiah(t.total)}</td>
           <td class="code-green">${rupiah(t.kembalian)}</td>
         </tr>
@@ -1312,8 +2432,9 @@
 
     // KELOLA AKUN
     function nextAkunId() {
-      const num = akunList.length + 1;
-      return 'USR-' + String(num).padStart(3, '0');
+      const nums = akunList.map(a => parseInt((a.id || '').replace(/\D/g, ''), 10) || 0);
+      const maxNum = nums.length ? Math.max(...nums) : 0;
+      return 'USR-' + String(maxNum + 1).padStart(3, '0');
     }
 
     function resetAkunForm() {
@@ -1327,18 +2448,23 @@
 
     function renderAkun() {
       const tbody = document.getElementById('akun-tbody');
-      tbody.innerHTML = akunList.map((a, idx) => `
-        <tr>
-          <td class="text-bold">${a.id}</td>
-          <td>${a.nama}</td>
-          <td>${a.username}</td>
-          <td><span class="role-badge ${a.role === 'Pemilik' ? 'role-pemilik' : 'role-kasir'}">${a.role}</span></td>
+      tbody.innerHTML = akunList.map((a, idx) => {
+        const cls = a.id === flashAkunId ? 'row-flash' : 'row-anim';
+        return `
+        <tr class="${cls}" style="--ri:${idx}" data-akun-id="${escapeHtml(a.id)}">
+          <td class="text-bold">${escapeHtml(a.id)}</td>
+          <td>${escapeHtml(a.nama)}</td>
+          <td>${escapeHtml(a.username)}</td>
+          <td><span class="role-badge ${a.role === 'Pemilik' ? 'role-pemilik' : 'role-kasir'}">${escapeHtml(a.role)}</span></td>
           <td>
             <button class="btn-link-pink" onclick="editAkun(${idx})">Ubah</button><br/>
             <button class="btn-link-red" onclick="deleteAkun(${idx})">Hapus</button>
           </td>
         </tr>
-      `).join('');
+      `;}).join('');
+      if (flashAkunId) {
+        setTimeout(() => { flashAkunId = null; }, 950);
+      }
     }
 
     document.getElementById('akun-form').addEventListener('submit', function (e) {
@@ -1349,14 +2475,22 @@
         username: document.getElementById('akun-username').value.trim(),
         role: document.getElementById('akun-role').value
       };
-      if (editingAkunIndex >= 0) {
+      const isEdit = editingAkunIndex >= 0;
+      if (isEdit) {
         akunList[editingAkunIndex] = data;
       } else {
         akunList.push(data);
       }
+      flashAkunId = data.id;
+      const submitBtn = e.submitter || this.querySelector('.btn-pink');
+      if (submitBtn) {
+        const r = submitBtn.getBoundingClientRect();
+        spawnSprinkleBurst(r.left + r.width / 2, r.top + r.height / 2, 12);
+      }
+      showToast(isEdit ? `Akun ${data.nama} diperbarui!` : `Akun ${data.nama} ditambahkan!`);
       resetAkunForm();
       renderAkun();
-      renderDashboard();
+      renderDashboard(false);
     });
 
     function editAkun(idx) {
@@ -1366,19 +2500,32 @@
       document.getElementById('akun-nama').value = a.nama;
       document.getElementById('akun-username').value = a.username;
       document.getElementById('akun-role').value = a.role;
+      showToast(`Mengedit akun ${a.nama}`);
     }
 
     function deleteAkun(idx) {
-      if (confirm('Hapus akun ini?')) {
-        akunList.splice(idx, 1);
-        resetAkunForm();
-        renderAkun();
-        renderDashboard();
-      }
+      const a = akunList[idx];
+      if (!a) return;
+      openConfirmModal(`Hapus akun "${a.nama}" (${a.id})?`, () => {
+        const row = document.querySelector(`tr[data-akun-id="${CSS.escape(a.id)}"]`);
+        const finish = () => {
+          akunList.splice(idx, 1);
+          resetAkunForm();
+          renderAkun();
+          renderDashboard(false);
+          showToast(`Akun ${a.nama} dihapus.`);
+        };
+        if (row && !prefersReduced()) {
+          row.classList.add('row-exit');
+          setTimeout(finish, 300);
+        } else {
+          finish();
+        }
+      });
     }
 
     // KELOLA BARANG
-    function renderBarang() {
+    function renderBarang(doCountUp = false) {
       const q = (document.getElementById('barang-search')?.value || '').toLowerCase();
       const filtered = barangList.filter(b =>
         b.nama.toLowerCase().includes(q) || b.kode.toLowerCase().includes(q)
@@ -1389,19 +2536,31 @@
         ? Math.round(barangList.reduce((acc, b) => acc + b.harga, 0) / barangList.length)
         : 0;
 
-      document.getElementById('brg-total').textContent = barangList.length;
-      document.getElementById('brg-stok').textContent = totalStok;
-      document.getElementById('brg-rata').textContent = avgHarga.toLocaleString('id-ID');
-      document.getElementById('brg-found').textContent = filtered.length;
+      if (doCountUp) {
+        animateCount(document.getElementById('brg-total'), barangList.length, v => v, 450);
+        animateCount(document.getElementById('brg-stok'), totalStok, v => v, 600);
+        animateCount(document.getElementById('brg-rata'), avgHarga, v => v.toLocaleString('id-ID'), 600);
+        animateCount(document.getElementById('brg-found'), filtered.length, v => v, 450);
+      } else {
+        document.getElementById('brg-total').textContent = barangList.length;
+        document.getElementById('brg-stok').textContent = totalStok;
+        document.getElementById('brg-rata').textContent = avgHarga.toLocaleString('id-ID');
+        document.getElementById('brg-found').textContent = filtered.length;
+      }
 
       const tbody = document.getElementById('barang-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#9b7a8a; padding:22px;">Tidak ada barang yang cocok</td></tr>';
+        return;
+      }
       tbody.innerHTML = filtered.map((b, i) => {
         const realIdx = barangList.indexOf(b);
+        const cls = b.kode === flashBarangKode ? 'row-flash' : 'row-anim';
         return `
-          <tr>
+          <tr class="${cls}" style="--ri:${i}" data-brg-kode="${escapeHtml(b.kode)}">
             <td>${i + 1}</td>
-            <td class="code-green">${b.kode}</td>
-            <td>${b.nama}</td>
+            <td class="code-green">${escapeHtml(b.kode)}</td>
+            <td>${escapeHtml(b.nama)}</td>
             <td>${rupiah(b.harga)}</td>
             <td class="text-bold">${b.stok}</td>
             <td style="white-space:nowrap;">
@@ -1411,6 +2570,9 @@
           </tr>
         `;
       }).join('');
+      if (flashBarangKode) {
+        setTimeout(() => { flashBarangKode = null; }, 950);
+      }
     }
 
     function openBarangModal(idx = -1) {
@@ -1424,16 +2586,20 @@
         document.getElementById('brg-input-stok').value = b.stok;
       } else {
         document.getElementById('barang-modal-title').textContent = 'Tambah Barang';
-        document.getElementById('brg-input-kode').value = 'B' + String(barangList.length + 1).padStart(3, '0');
+        const nums = barangList.map(b => parseInt((b.kode || '').replace(/\D/g, ''), 10) || 0);
+        const nextNum = (nums.length ? Math.max(...nums) : 0) + 1;
+        document.getElementById('brg-input-kode').value = 'B' + String(nextNum).padStart(3, '0');
         document.getElementById('brg-input-nama').value = '';
         document.getElementById('brg-input-harga').value = 2500;
         document.getElementById('brg-input-stok').value = 20;
       }
-      document.getElementById('barang-modal-overlay').classList.add('open');
+      const overlay = document.getElementById('barang-modal-overlay');
+      overlay.classList.remove('closing');
+      overlay.classList.add('open');
     }
 
     function closeBarangModal() {
-      document.getElementById('barang-modal-overlay').classList.remove('open');
+      closeModalAnimated('barang-modal-overlay');
     }
 
     document.getElementById('barang-form').addEventListener('submit', function (e) {
@@ -1444,30 +2610,66 @@
         harga: parseInt(document.getElementById('brg-input-harga').value, 10) || 0,
         stok: parseInt(document.getElementById('brg-input-stok').value, 10) || 0
       };
-      if (editingBarangIndex >= 0) {
+      const isEdit = editingBarangIndex >= 0;
+      if (isEdit) {
         barangList[editingBarangIndex] = data;
       } else {
         barangList.push(data);
       }
+      flashBarangKode = data.kode;
+      const submitBtn = e.submitter || this.querySelector('.btn-pink');
+      if (submitBtn) {
+        const r = submitBtn.getBoundingClientRect();
+        spawnSprinkleBurst(r.left + r.width / 2, r.top + r.height / 2, 12);
+      }
       closeBarangModal();
-      renderBarang();
+      renderBarang(false);
       renderTransaksi();
-      renderDashboard();
+      renderDashboard(false);
+      showToast(isEdit ? `${data.nama} diperbarui!` : `${data.nama} ditambahkan!`);
     });
 
     function deleteBarang(idx) {
-      if (confirm('Hapus barang ini?')) {
-        barangList.splice(idx, 1);
-        renderBarang();
-        renderTransaksi();
-        renderDashboard();
-      }
+      const b = barangList[idx];
+      if (!b) return;
+      openConfirmModal(`Hapus "${b.nama}" (${b.kode}) dari daftar barang?`, () => {
+        const row = document.querySelector(`tr[data-brg-kode="${CSS.escape(b.kode)}"]`);
+        const finish = () => {
+          barangList.splice(idx, 1);
+          renderBarang(false);
+          renderTransaksi();
+          renderDashboard(false);
+          showToast(`${b.nama} dihapus.`);
+        };
+        if (row && !prefersReduced()) {
+          row.classList.add('row-exit');
+          setTimeout(finish, 300);
+        } else {
+          finish();
+        }
+      });
     }
+
+    function printBarang() {
+      document.body.classList.remove('print-receipt');
+      document.body.classList.add('print-barang');
+      window.print();
+    }
+
+    function printReceipt() {
+      document.body.classList.remove('print-barang');
+      document.body.classList.add('print-receipt');
+      window.print();
+    }
+
+    window.addEventListener('afterprint', () => {
+      document.body.classList.remove('print-barang', 'print-receipt');
+    });
 
     // TRANSAKSI
     function renderTransaksi() {
       const sel = document.getElementById('trx-barang-select');
-      sel.innerHTML = barangList.map((b, i) => `<option value="${i}">${b.nama}</option>`).join('');
+      sel.innerHTML = barangList.map((b, i) => `<option value="${i}">${escapeHtml(b.nama)}</option>`).join('');
       onSelectTrxBarang();
       renderCart();
     }
@@ -1480,7 +2682,7 @@
       document.getElementById('trx-harga').value = rupiah(b.harga);
     }
 
-    function addToCart() {
+    function addToCart(ev) {
       const idx = document.getElementById('trx-barang-select').value;
       const b = barangList[idx];
       const qty = parseInt(document.getElementById('trx-qty').value, 10) || 1;
@@ -1492,57 +2694,102 @@
       } else {
         cart.push({ kode: b.kode, nama: b.nama, harga: b.harga, qty: qty });
       }
+      flashCartKode = b.kode;
+      if (ev && ev.clientX) spawnSprinkleBurst(ev.clientX, ev.clientY, 12);
       renderCart();
+      showToast(`+${qty} ${b.nama} masuk keranjang!`);
     }
 
     function removeFromCart(idx) {
-      cart.splice(idx, 1);
-      renderCart();
+      const item = cart[idx];
+      if (!item) return;
+      const row = document.querySelector(`tr[data-cart-idx="${idx}"]`);
+      const finish = () => {
+        cart.splice(idx, 1);
+        renderCart();
+      };
+      if (row && !prefersReduced()) {
+        row.classList.add('row-exit');
+        setTimeout(finish, 260);
+      } else {
+        finish();
+      }
     }
 
     function renderCart() {
       const tbody = document.getElementById('cart-tbody');
       if (cart.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#9b7a8a;">Keranjang kosong</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#9b7a8a; padding:22px;">Keranjang kosong</td></tr>';
       } else {
-        tbody.innerHTML = cart.map((item, idx) => `
-          <tr>
-            <td class="code-pink">${item.kode}</td>
-            <td>${item.nama}</td>
-            <td>${rupiah(item.harga)}</td>
-            <td class="text-bold">${item.qty}</td>
-            <td class="text-bold">${rupiah(item.harga * item.qty)}</td>
-            <td><button class="btn-link-red" onclick="removeFromCart(${idx})">Hapus</button></td>
-          </tr>
-        `).join('');
+        tbody.innerHTML = cart.map((item, idx) => {
+          const cls = item.kode === flashCartKode ? 'row-flash' : 'row-anim';
+          return `
+            <tr class="${cls}" style="--ri:${idx}" data-cart-idx="${idx}">
+              <td class="code-pink">${escapeHtml(item.kode)}</td>
+              <td>${escapeHtml(item.nama)}</td>
+              <td>${rupiah(item.harga)}</td>
+              <td class="text-bold">${item.qty}</td>
+              <td class="text-bold">${rupiah(item.harga * item.qty)}</td>
+              <td><button class="btn-link-red" onclick="removeFromCart(${idx})">Hapus</button></td>
+            </tr>
+          `;
+        }).join('');
+        if (flashCartKode) {
+          setTimeout(() => { flashCartKode = null; }, 900);
+        }
       }
-      updatePaymentSummary();
+      updatePaymentSummary(false);
     }
 
-    function updatePaymentSummary() {
+    function updatePaymentSummary(fromInput = false) {
       const total = cart.reduce((acc, item) => acc + item.harga * item.qty, 0);
       const bayar = parseInt(document.getElementById('pay-bayar').value, 10) || 0;
-      const kembali = Math.max(0, bayar - total);
+      const diff = bayar - total;
+      const kembali = Math.max(0, diff);
 
-      document.getElementById('pay-total').textContent = rupiah(total);
-      document.getElementById('pay-kembali').textContent = rupiah(kembali);
+      const totalEl = document.getElementById('pay-total');
+      const kembaliEl = document.getElementById('pay-kembali');
+      const changeBox = document.getElementById('pay-change-box');
+
+      totalEl.textContent = rupiah(total);
+      kembaliEl.textContent = rupiah(kembali);
+
+      if (total > 0 && bayar < total) {
+        changeBox.classList.add('insufficient');
+      } else {
+        changeBox.classList.remove('insufficient');
+      }
+
+      if (lastTotalValue !== -1 && lastTotalValue !== total && !fromInput) {
+        triggerPop(totalEl);
+      }
+      if (lastKembaliValue !== -1 && lastKembaliValue !== kembali) {
+        triggerPop(kembaliEl);
+      }
+      lastTotalValue = total;
+      lastKembaliValue = kembali;
     }
 
     function resetTransaction() {
       cart = [];
       document.getElementById('pay-bayar').value = 0;
       renderCart();
+      showToast('Transaksi direset.');
     }
 
-    function saveAndShowReceipt() {
+    function saveAndShowReceipt(ev) {
+      const btn = document.getElementById('btn-simpan-struk');
       if (cart.length === 0) {
-        alert('Tambahkan minimal 1 item ke keranjang belanja.');
+        triggerShake(btn);
+        showToast('Tambahkan minimal 1 item ke keranjang belanja.', true);
         return;
       }
       const total = cart.reduce((acc, item) => acc + item.harga * item.qty, 0);
       const bayar = parseInt(document.getElementById('pay-bayar').value, 10) || 0;
       if (bayar < total) {
-        alert('Uang bayar kurang dari total belanja.');
+        triggerShake(btn);
+        triggerShake(document.getElementById('pay-change-box'));
+        showToast('Uang bayar kurang dari total belanja.', true);
         return;
       }
       const kembali = bayar - total;
@@ -1555,7 +2802,7 @@
       document.getElementById('rec-kasir').textContent = currentKasir;
       document.getElementById('rec-items').innerHTML = cart.map(item => `
         <div style="margin-bottom:8px;">
-          <div style="font-weight:600;">${item.nama} (${item.kode})</div>
+          <div style="font-weight:600;">${escapeHtml(item.nama)} (${escapeHtml(item.kode)})</div>
           <div class="receipt-row" style="margin-bottom:0; color:#6b525e;">
             <span>${item.qty} x ${rupiah(item.harga)}</span>
             <span>${rupiah(item.qty * item.harga)}</span>
@@ -1566,16 +2813,52 @@
       document.getElementById('rec-bayar').textContent = rupiah(bayar);
       document.getElementById('rec-kembali').textContent = rupiah(kembali);
 
-      // Tambah ke riwayat dashboard
+      // Tambah ke riwayat & update angka dashboard
       trxHistory.unshift({ no: trxNo, tanggal: trxDate, kasir: currentKasir, total, kembalian: kembali });
-      renderDashboard();
+      basePenjualan += total;
+      baseTrxCount += 1;
+      completedSalePendingReset = true;
+      renderDashboard(false);
 
-      document.getElementById('receipt-modal-overlay').classList.add('open');
+      // Selebrasi confetti kawaii!
+      const overlay = document.getElementById('receipt-modal-overlay');
+      overlay.classList.remove('closing');
+      overlay.classList.add('open');
+      launchConfettiShower(48);
+      if (ev && ev.clientX) spawnSprinkleBurst(ev.clientX, ev.clientY, 16);
     }
 
     function closeReceiptModal() {
-      document.getElementById('receipt-modal-overlay').classList.remove('open');
+      closeModalAnimated('receipt-modal-overlay', () => {
+        if (completedSalePendingReset) {
+          trxSeq += 1;
+          document.getElementById('trx-no').textContent = 'TRX-20261211-' + String(trxSeq).padStart(3, '0');
+          cart = [];
+          document.getElementById('pay-bayar').value = 0;
+          completedSalePendingReset = false;
+          renderCart();
+        }
+      });
     }
+
+    // Tutup modal kalau klik di area backdrop
+    ['receipt-modal-overlay', 'barang-modal-overlay', 'confirm-modal-overlay'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) {
+          if (id === 'receipt-modal-overlay') closeReceiptModal();
+          if (id === 'barang-modal-overlay') closeBarangModal();
+          if (id === 'confirm-modal-overlay') closeConfirmModal();
+        }
+      });
+    });
+
+    // Click sparkle halus di tombol-tombol utama
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-outline, .btn-sm-pink, .btn-sm-rose, .icon-circle-btn');
+      if (btn && e.clientX) {
+        spawnSprinkleBurst(e.clientX, e.clientY, 7);
+      }
+    });
   </script>
 </body>
 </html>
